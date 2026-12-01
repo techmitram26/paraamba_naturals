@@ -1,0 +1,121 @@
+<section id="instagram-reels" class="section-pad" style="background:var(--surface);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">@paraambanaturals</span>
+        <h2 style="margin-bottom:0;">{{ section.settings.heading }}</h2>
+      </div>
+      <a href="{{ settings.instagram_url | default: 'https://www.instagram.com/paraambanaturals' }}" target="_blank" rel="noopener" class="btn btn-secondary">
+        Follow on Instagram
+      </a>
+    </div>
+
+    <div class="reels-grid">
+      {% for block in section.blocks %}
+        <a href="{{ block.settings.post_url | default: settings.instagram_url }}" target="_blank" rel="noopener" class="reel-card" {{ block.shopify_attributes }}>
+          {% if block.settings.video != blank %}
+            {{ block.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true }}
+          {% elsif block.settings.image != blank %}
+            <img src="{{ block.settings.image | image_url: width: 600 }}" alt="{{ block.settings.caption | escape }}" loading="lazy">
+          {% else %}
+            {{ 'lifestyle-2' | placeholder_svg_tag }}
+          {% endif %}
+          <div class="reel-card__overlay">
+            <strong>{{ block.settings.label }}</strong>
+            {% if block.settings.caption != blank %}
+              <div style="opacity:0.85;margin-top:4px;">{{ block.settings.caption }}</div>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Instagram Reels & Photos",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "From Our Instagram Kitchen & Stories"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "reel",
+      "name": "Reel / Post",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video (MP4 from Instagram/Drive)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Cover Image (if no video)"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Title / Tag",
+          "default": "Gud Ki Chai Reel"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Short Caption",
+          "default": "Har Sip Mein Desipan!"
+        },
+        {
+          "type": "url",
+          "id": "post_url",
+          "label": "Instagram Post / Reel URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram Reels & Photos",
+      "blocks": [
+        {
+          "type": "reel",
+          "settings": {
+            "label": "Adrak Gud Ki Chai",
+            "caption": "2-minute ready, no refined sugar",
+            "post_url": "https://www.instagram.com/paraambanaturals/p/DYyXqyzzOoe/"
+          }
+        },
+        {
+          "type": "reel",
+          "settings": {
+            "label": "Coffee Gud Ki Chai",
+            "caption": "Instant refreshment & energy boost",
+            "post_url": "https://www.instagram.com/paraambanaturals/p/DYtTpZwIPQD/"
+          }
+        },
+        {
+          "type": "reel",
+          "settings": {
+            "label": "Elaichi Gud Ki Chai",
+            "caption": "Rich in iron & antioxidants",
+            "post_url": "https://www.instagram.com/paraambanaturals/p/DYqsLYaIogv/"
+          }
+        },
+        {
+          "type": "reel",
+          "settings": {
+            "label": "Har Sip Mein Desipan",
+            "caption": "Warmth of kulhad chai",
+            "post_url": "https://www.instagram.com/paraambanaturals/reel/DfxJ8-RzJgl/"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

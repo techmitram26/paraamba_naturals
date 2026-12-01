@@ -1,0 +1,18 @@
+{
+  "general": {
+    "search": "Search teas, premixes...",
+    "cart": "Cart",
+    "empty_cart": "Your chai cart is empty.",
+    "continue_shopping": "Explore Teas",
+    "subtotal": "Subtotal",
+    "checkout": "Proceed to Checkout"
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to Cart",
+      "sold_out": "Sold Out",
+      "unavailable": "Unavailable",
+      "quantity": "Quantity"
+    }
+  }
+}

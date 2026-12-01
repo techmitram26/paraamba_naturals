@@ -1,0 +1,25 @@
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Collection</span>
+        <h1 style="margin-bottom:0;">{{ collection.title }}</h1>
+      </div>
+    </div>
+
+    <div class="product-grid">
+      {% for product in collection.products %}
+        {% render 'product-card', product: product %}
+      {% else %}
+        <p style="color:var(--text-muted);">No products in this collection yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection Main",
+  "settings": []
+}
+{% endschema %}

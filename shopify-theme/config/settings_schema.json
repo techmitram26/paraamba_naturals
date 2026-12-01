@@ -1,0 +1,102 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Paraamba Naturals",
+    "theme_version": "1.0.0",
+    "theme_author": "Paraamba Naturals",
+    "theme_documentation_url": "https://www.instagram.com/paraambanaturals",
+    "theme_support_url": "https://www.instagram.com/paraambanaturals"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Background",
+        "default": "#FAF6F0"
+      },
+      {
+        "type": "color",
+        "id": "color_surface",
+        "label": "Surface / Card",
+        "default": "#F2E9DC"
+      },
+      {
+        "type": "color",
+        "id": "color_primary",
+        "label": "Primary (Deep Chai)",
+        "default": "#2C1A0E"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent (Jaggery Amber)",
+        "default": "#B86B28"
+      },
+      {
+        "type": "color",
+        "id": "color_botanical",
+        "label": "Botanical (Cardamom Green)",
+        "default": "#3D5A3C"
+      },
+      {
+        "type": "color",
+        "id": "color_gold",
+        "label": "Gold Highlight",
+        "default": "#D49A3A"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Heading Font",
+        "default": "playfair_display_n6"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body Font",
+        "default": "plus_jakarta_sans_n4"
+      }
+    ]
+  },
+  {
+    "name": "Brand & Social",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Brand Logo"
+      },
+      {
+        "type": "text",
+        "id": "instagram_url",
+        "label": "Instagram URL",
+        "default": "https://www.instagram.com/paraambanaturals"
+      },
+      {
+        "type": "text",
+        "id": "amazon_url",
+        "label": "Amazon Store URL",
+        "default": "https://amzn.in/d/hUJxnGY"
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_number",
+        "label": "Order / WhatsApp Number",
+        "default": "+91 8120053456"
+      },
+      {
+        "type": "text",
+        "id": "parent_company",
+        "label": "Parent Company",
+        "default": "MKG OVERSEAS LLP"
+      }
+    ]
+  }
+]

@@ -1,0 +1,45 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="{{ routes.root_url }}" class="brand-logo">
+      {% if settings.logo != blank %}
+        <img src="{{ settings.logo | image_url: width: 200 }}" alt="{{ shop.name | escape }}">
+      {% endif %}
+      <span>{{ shop.name }}</span>
+    </a>
+
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        {% for link in linklists[section.settings.menu].links %}
+          <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+        {% else %}
+          <li><a href="/collections/all">Shop All</a></li>
+          <li><a href="/collections/jaggery-tea">Jaggery Tea</a></li>
+          <li><a href="/collections/classic-tea">Classic &amp; Black Gold</a></li>
+          <li><a href="#instagram-reels">Reels &amp; Stories</a></li>
+          <li><a href="#brand-story">Our Story</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="cart-trigger" data-cart-open>
+        <span>{{ 'general.cart' | t }}</span>
+        (<span data-cart-count>{{ cart.item_count }}</span>)
+      </button>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

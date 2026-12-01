@@ -1,0 +1,36 @@
+<div id="CartDrawer" class="cart-drawer" aria-hidden="true">
+  <div class="cart-drawer__backdrop" data-cart-close></div>
+  <div class="cart-drawer__panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <h3 style="margin:0;">{{ 'general.cart' | t }}</h3>
+      <button type="button" data-cart-close style="background:none;border:none;font-size:22px;cursor:pointer;">&times;</button>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;">
+      {% if cart.item_count == 0 %}
+        <p style="color:var(--text-muted);">{{ 'general.empty_cart' | t }}</p>
+      {% else %}
+        {% for item in cart.items %}
+          <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);">
+            {% if item.image %}
+              <img src="{{ item.image | image_url: width: 140 }}" alt="{{ item.title | escape }}" style="width:68px;height:68px;object-fit:cover;border-radius:8px;">
+            {% endif %}
+            <div style="flex:1;">
+              <div style="font-weight:600;">{{ item.product.title }}</div>
+              <div style="font-size:13px;color:var(--text-muted);">{{ item.variant.title }} &times; {{ item.quantity }}</div>
+              <div style="font-weight:600;color:var(--accent);margin-top:4px;">{{ item.final_line_price | money }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:18px;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:16px;">
+        <span>{{ 'general.subtotal' | t }}</span>
+        <span>{{ cart.total_price | money }}</span>
+      </div>
+      <a href="/checkout" class="btn btn-primary" style="width:100%;">{{ 'general.checkout' | t }}</a>
+    </div>
+  </div>
+</div>

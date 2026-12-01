@@ -1,0 +1,55 @@
+<section class="section-pad">
+  <div class="container hero-grid">
+    <div class="hero-media" style="aspect-ratio:1/1;">
+      {% if product.featured_image %}
+        <img src="{{ product.featured_image | image_url: width: 1200 }}" alt="{{ product.title | escape }}">
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag }}
+      {% endif %}
+    </div>
+
+    <div>
+      <span class="eyebrow">{{ product.type | default: 'Paraamba Naturals' }}</span>
+      <h1>{{ product.title }}</h1>
+      <div style="font-size:1.5rem;font-weight:700;color:var(--accent);margin-bottom:20px;">
+        {{ product.selected_or_first_available_variant.price | money }}
+      </div>
+
+      <div style="color:var(--text-muted);margin-bottom:28px;">
+        {{ product.description }}
+      </div>
+
+      {% form 'product', product %}
+        {% if product.variants.size > 1 %}
+          <div style="margin-bottom:20px;">
+            <label for="ProductSelect" style="display:block;font-weight:600;margin-bottom:8px;">Pack Size</label>
+            <select id="ProductSelect" name="id" style="width:100%;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:#fff;">
+              {% for variant in product.variants %}
+                <option value="{{ variant.id }}" {% if variant == product.selected_or_first_available_variant %}selected{% endif %}>
+                  {{ variant.title }} &mdash; {{ variant.price | money }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% else %}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary" style="width:100%;" {% unless product.available %}disabled{% endunless %}>
+          {% if product.available %}
+            {{ 'products.product.add_to_cart' | t }}
+          {% else %}
+            {{ 'products.product.sold_out' | t }}
+          {% endif %}
+        </button>
+      {% endform %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product Main",
+  "settings": []
+}
+{% endschema %}

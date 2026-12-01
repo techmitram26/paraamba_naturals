@@ -1,0 +1,56 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4 style="font-family:var(--font-heading);font-size:1.4rem;">{{ shop.name }}</h4>
+        <p style="opacity:0.82;font-size:14px;max-width:340px;">{{ section.settings.about_text }}</p>
+      </div>
+
+      <div>
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="/collections/jaggery-tea">Jaggery Tea (Gud Ki Chai)</a></li>
+          <li><a href="/collections/classic-tea">Classic &amp; Black Gold Tea</a></li>
+          <li><a href="/collections/sugar-premix">Sugar Tea Premix</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="{{ settings.instagram_url | default: 'https://www.instagram.com/paraambanaturals' }}" target="_blank" rel="noopener">Instagram @paraambanaturals</a></li>
+          <li><a href="https://www.instagram.com/paraambachayco" target="_blank" rel="noopener">Paraamba Chayco</a></li>
+          <li><a href="{{ settings.amazon_url | default: 'https://amzn.in/d/hUJxnGY' }}" target="_blank" rel="noopener">Buy on Amazon</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Orders &amp; Franchise</h4>
+        <ul>
+          <li>Orders: {{ settings.whatsapp_number | default: '+91 8120053456' }}</li>
+          <li>Franchise: +91 81200 53454</li>
+          <li>{{ settings.parent_company | default: 'MKG OVERSEAS LLP' }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }} &bull; {{ settings.parent_company | default: 'MKG OVERSEAS LLP' }}</span>
+      <span>Pure | Natural | Healthy</span>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "about_text",
+      "label": "About text",
+      "default": "Paraamba Naturals, a signature line by MKG Overseas LLP, brings you authentic Indian Jaggery Tea (Gud Ki Chai) and premium garden tea blends."
+    }
+  ]
+}
+{% endschema %}

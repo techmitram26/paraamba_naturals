@@ -1,0 +1,47 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-jaggery",
+      "settings": {
+        "eyebrow": "Pure • Natural • Healthy",
+        "heading": "Gud Ki Chai — Har Sip Mein Desipan",
+        "subtitle": "Authentic Indian Jaggery Tea premixes & garden-fresh chai blends crafted by Paraamba Naturals (MKG Overseas LLP). Rich, soulful, and ready in 2 minutes.",
+        "primary_label": "Shop Jaggery Tea",
+        "primary_link": "/collections/all",
+        "secondary_label": "Watch Reels",
+        "secondary_link": "#instagram-reels"
+      }
+    },
+    "ritual": {
+      "type": "ritual-strip",
+      "settings": {}
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Signature Blends",
+        "heading": "Our Craft Chai Collection",
+        "products_to_show": 8
+      }
+    },
+    "reels": {
+      "type": "instagram-reels",
+      "settings": {
+        "heading": "From Our Instagram Kitchen & Stories"
+      }
+    },
+    "story": {
+      "type": "brand-story",
+      "settings": {
+        "heading": "Purani Parampara, Naye Andaaz Mein"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "ritual",
+    "featured",
+    "reels",
+    "story"
+  ]
+}
