@@ -1,34 +1,50 @@
 <div id="CartDrawer" class="cart-drawer" aria-hidden="true">
   <div class="cart-drawer__backdrop" data-cart-close></div>
   <div class="cart-drawer__panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);">
       <h3 style="margin:0;">{{ 'general.cart' | t }}</h3>
-      <button type="button" data-cart-close style="background:none;border:none;font-size:22px;cursor:pointer;">&times;</button>
+      <button type="button" data-cart-close aria-label="Close cart" style="background:none;border:none;font-size:24px;line-height:1;cursor:pointer;color:var(--primary);">&times;</button>
     </div>
 
-    <div style="flex:1;overflow-y:auto;">
+    <div id="CartDrawerItems" style="flex:1;overflow-y:auto;padding-right:2px;">
       {% if cart.item_count == 0 %}
         <p style="color:var(--text-muted);">{{ 'general.empty_cart' | t }}</p>
       {% else %}
         {% for item in cart.items %}
-          <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);">
+          <div class="cart-item" data-cart-row>
             {% if item.image %}
-              <img src="{{ item.image | image_url: width: 140 }}" alt="{{ item.title | escape }}" style="width:68px;height:68px;object-fit:cover;border-radius:8px;">
+              <img class="cart-item__img" src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}">
             {% endif %}
-            <div style="flex:1;">
-              <div style="font-weight:600;">{{ item.product.title }}</div>
-              <div style="font-size:13px;color:var(--text-muted);">{{ item.variant.title }} &times; {{ item.quantity }}</div>
-              <div style="font-weight:600;color:var(--accent);margin-top:4px;">{{ item.final_line_price | money }}</div>
+            <div class="cart-item__body">
+              <div class="cart-item__top">
+                <div>
+                  <div class="cart-item__title">{{ item.product.title }}</div>
+                  {% if item.variant.title != 'Default Title' %}
+                    <div class="cart-item__variant">{{ item.variant.title }}</div>
+                  {% endif %}
+                </div>
+                <button type="button" class="cart-remove-btn" data-cart-qty data-key="{{ item.key }}" data-qty="0" aria-label="Remove {{ item.product.title | escape }}" title="Remove">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                </button>
+              </div>
+              <div class="cart-item__bottom">
+                <div class="cart-qty-pill">
+                  <button type="button" data-cart-qty data-key="{{ item.key }}" data-qty="{{ item.quantity | minus: 1 }}" aria-label="Decrease quantity">&minus;</button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="button" data-cart-qty data-key="{{ item.key }}" data-qty="{{ item.quantity | plus: 1 }}" aria-label="Increase quantity">+</button>
+                </div>
+                <div class="cart-item__price">{{ item.final_line_price | money }}</div>
+              </div>
             </div>
           </div>
         {% endfor %}
       {% endif %}
     </div>
 
-    <div style="border-top:1px solid var(--border);padding-top:18px;">
+    <div style="border-top:1px solid var(--border);padding-top:18px;margin-top:12px;">
       <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:16px;">
         <span>{{ 'general.subtotal' | t }}</span>
-        <span>{{ cart.total_price | money }}</span>
+        <span id="CartDrawerSubtotal">{{ cart.total_price | money }}</span>
       </div>
       <a href="/checkout" class="btn btn-primary" style="width:100%;">{{ 'general.checkout' | t }}</a>
     </div>

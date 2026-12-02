@@ -26,6 +26,41 @@
     },
     "reels": {
       "type": "instagram-reels",
+      "blocks": {
+        "reel-1": {
+          "type": "reel",
+          "settings": {
+            "label": "Adrak Gud Ki Chai",
+            "caption": "2-minute ready, no refined sugar",
+            "post_url": "https://www.instagram.com/paraambanaturals/p/DYyXqyzzOoe/"
+          }
+        },
+        "reel-2": {
+          "type": "reel",
+          "settings": {
+            "label": "Coffee Gud Ki Chai",
+            "caption": "Instant refreshment & energy boost",
+            "post_url": "https://www.instagram.com/paraambanaturals/p/DYtTpZwIPQD/"
+          }
+        },
+        "reel-3": {
+          "type": "reel",
+          "settings": {
+            "label": "Elaichi Gud Ki Chai",
+            "caption": "Rich in iron & antioxidants",
+            "post_url": "https://www.instagram.com/paraambanaturals/p/DYqsLYaIogv/"
+          }
+        },
+        "reel-4": {
+          "type": "reel",
+          "settings": {
+            "label": "Har Sip Mein Desipan",
+            "caption": "Warmth of kulhad chai",
+            "post_url": "https://www.instagram.com/paraambanaturals/reel/DfxJ8-RzJgl/"
+          }
+        }
+      },
+      "block_order": ["reel-1", "reel-2", "reel-3", "reel-4"],
       "settings": {
         "heading": "From Our Instagram Kitchen & Stories"
       }

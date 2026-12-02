@@ -1,0 +1,55 @@
+<section class="section-pad" style="background:var(--surface);">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Get In Touch</span>
+      <h2>Orders, Bulk &amp; Franchise Inquiries</h2>
+      <p style="color:var(--text-muted);margin-bottom:24px;">
+        Have a question about our Jaggery Tea (Gud Ki Chai), wholesale orders, or Paraamba Chayco franchise opportunities? Send us a message below.
+      </p>
+      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:12px;">
+        <li><strong>Orders &amp; Support:</strong> +91 8120053456</li>
+        <li><strong>Paraamba Chayco Franchise:</strong> +91 81200 53454</li>
+        <li><strong>Instagram:</strong> <a href="https://www.instagram.com/paraambanaturals" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;">@paraambanaturals</a></li>
+        <li><strong>Company:</strong> MKG OVERSEAS LLP</li>
+      </ul>
+    </div>
+
+    <div style="background:#fff;padding:32px;border-radius:var(--radius-md);border:1px solid var(--border);box-shadow:var(--shadow-sm);">
+      {% form 'contact' %}
+        {% if form.posted_successfully? %}
+          <p style="background:var(--botanical);color:#fff;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+            Thank you for contacting Paraamba Naturals! We will get back to you shortly.
+          </p>
+        {% endif %}
+        {{ form.errors | default_errors }}
+
+        <div style="display:grid;gap:14px;">
+          <div>
+            <label for="ContactName" style="display:block;font-weight:600;margin-bottom:6px;">Name</label>
+            <input id="ContactName" type="text" name="contact[name]" required style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;">
+          </div>
+          <div>
+            <label for="ContactEmail" style="display:block;font-weight:600;margin-bottom:6px;">Email</label>
+            <input id="ContactEmail" type="email" name="contact[email]" required style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;">
+          </div>
+          <div>
+            <label for="ContactPhone" style="display:block;font-weight:600;margin-bottom:6px;">Phone / WhatsApp</label>
+            <input id="ContactPhone" type="tel" name="contact[phone]" style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;">
+          </div>
+          <div>
+            <label for="ContactMessage" style="display:block;font-weight:600;margin-bottom:6px;">Message</label>
+            <textarea id="ContactMessage" name="contact[body]" rows="4" required style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Send Message</button>
+        </div>
+      {% endform %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Contact Form",
+  "settings": []
+}
+{% endschema %}

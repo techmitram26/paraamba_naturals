@@ -18,7 +18,7 @@
       {% if section.settings.image != blank %}
         <img src="{{ section.settings.image | image_url: width: 1000 }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
       {% else %}
-        {{ 'collection-1' | placeholder_svg_tag }}
+        <img src="{{ 'hero-banner.jpg' | asset_url }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
       {% endif %}
     </div>
   </div>
