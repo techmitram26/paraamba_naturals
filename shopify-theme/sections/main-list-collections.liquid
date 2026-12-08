@@ -37,7 +37,7 @@
             assign c = collections[h]
             assign first = c.products.first
             assign cut = ''
-            assign shipped = 'jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
+            assign shipped = 'jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea,super-gold-kadak-chai' | split: ','
             assign cutout_file = first.metafields.paraamba.cutout.value
             if cutout_file
               assign cut = cutout_file | image_url: width: 700

@@ -20,7 +20,7 @@
       when 'classic-tea'
         assign band = '#15181C'
       when 'super-gold-kadak-chai'
-        assign band = '#5A0F1C'
+        assign band = '#A8741F'
       when 'sugar-tea-readymix-ginger'
         assign band = '#C67C2E'
       when 'sugar-tea-readymix-masala'
@@ -30,7 +30,7 @@
     endcase
   endif
 
-  assign shipped_cutouts = 'jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
+  assign shipped_cutouts = 'jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea,super-gold-kadak-chai' | split: ','
   assign cut = ''
   assign cutout_file = product.metafields.paraamba.cutout.value
   if cutout_file

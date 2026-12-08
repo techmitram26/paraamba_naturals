@@ -36,7 +36,7 @@ export const PACK_DEFAULTS = {
   'super-gold-kadak-chai': {
     line: 'Jhola Pack', name: 'Super Gold', sub: 'Kadak Chai · 1kg',
     notes: ['Kadak CTC', '1kg woven jhola', 'Best value'],
-    type: 'jhola', top: '#6E1423', band: '#5A0F1C', ink: '#E2B85C', accent: '#E2B85C',
+    type: 'jhola', top: '#6E1423', band: '#A8741F', ink: '#E2B85C', accent: '#E2B85C',
   },
   'sugar-tea-readymix-ginger': {
     line: 'Readymix', name: 'Ginger', sub: 'Sugar Tea Premix',
