@@ -6,7 +6,7 @@
       <p style="color:var(--text-muted);margin-bottom:24px;">{{ section.settings.body }}</p>
       <ul style="list-style:none;padding:0;margin:0 0 28px;display:grid;gap:12px;">
         <li><strong>01. Natural Jaggery (Gud):</strong> Unrefined sweetness rich in iron and minerals.</li>
-        <li><strong>02. Ready in 2 Minutes:</strong> Just add hot water — crafted for home, office, and travel.</li>
+        <li><strong>02. Easy to Make:</strong> Heat milk, add 1–2 spoons of premix, boil 3–5 minutes, strain and serve.</li>
         <li><strong>03. Paraamba Chayco:</strong> Experience our blends live at our café &amp; franchise outlets.</li>
       </ul>
       <a href="{{ settings.amazon_url | default: 'https://amzn.in/d/hUJxnGY' }}" target="_blank" rel="noopener" class="btn btn-primary">
@@ -16,9 +16,9 @@
 
     <div class="hero-media" style="aspect-ratio:1/1;">
       {% if section.settings.image != blank %}
-        <img src="{{ section.settings.image | image_url: width: 1000 }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
+        <img src="{{ section.settings.image | image_url: width: 1000 }}" width="1000" height="1250" alt="{{ section.settings.heading | escape }}" loading="lazy">
       {% else %}
-        <img src="{{ 'hero-banner.jpg' | asset_url }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
+        <img src="{{ 'hero-banner.jpg' | asset_url }}" width="1200" height="1200" alt="{{ section.settings.heading | escape }}" loading="lazy">
       {% endif %}
     </div>
   </div>
@@ -38,7 +38,7 @@
       "type": "textarea",
       "id": "body",
       "label": "Story",
-      "default": "Paraamba Naturals, a signature line by MKG Overseas LLP, replaces refined white sugar with pure Indian jaggery (gud) — bringing you authentic Cardamom, Ginger, and Coffee Gud Ki Chai alongside our Black Gold and Classic garden tea blends."
+      "default": "Paraamba Naturals replaces refined white sugar with pure Indian jaggery (gud) — bringing you authentic Cardamom, Ginger, and Coffee Gud Ki Chai alongside our Black Gold and Classic garden tea blends."
     },
     {
       "type": "image_picker",

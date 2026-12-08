@@ -1,43 +1,92 @@
 <footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div>
-        <img src="{{ 'logo.png' | asset_url }}" alt="Paraamba Naturals" style="height:44px;width:auto;margin-bottom:14px;">
-        <p style="opacity:0.82;font-size:14px;max-width:340px;">{{ section.settings.about_text }}</p>
-      </div>
+  <div class="footer-marquee" aria-hidden="true">
+    <div class="footer-marquee__track">
+      {%- for i in (1..2) -%}<span>{{ section.settings.marquee }} ✦ {{ section.settings.marquee }} ✦ {{ section.settings.marquee }} ✦&nbsp;</span>{%- endfor -%}
+    </div>
+  </div>
 
+  <div class="container">
+    <div class="footer-cta">
+      <div>
+        <p class="eyebrow">{{ section.settings.news_eyebrow }}</p>
+        <h2 class="footer-cta__title">{{ section.settings.news_heading }}</h2>
+      </div>
+      {%- form 'customer', class: 'footer-news' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        {%- if form.posted_successfully? -%}
+          <p class="footer-news__ok">{{ section.settings.news_success }}</p>
+        {%- else -%}
+          <label class="footer-news__field">
+            <span class="visually-hidden">Email</span>
+            <input type="email" name="contact[email]" placeholder="Your email" autocomplete="email" required>
+            <button type="submit" aria-label="Subscribe">→</button>
+          </label>
+          {%- if form.errors -%}<p class="footer-news__err">{{ form.errors.messages['email'] | default: 'Please enter a valid email.' }}</p>{%- endif -%}
+          <p class="footer-news__note">{{ section.settings.news_note }}</p>
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="{{ routes.root_url }}" class="brand-logo brand-logo--footer">
+          {%- if settings.logo != blank -%}
+            <img src="{{ settings.logo | image_url: width: 400 }}" alt="{{ shop.name | escape }}" width="200" height="97" loading="lazy">
+          {%- else -%}
+            <img src="{{ 'logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="200" height="97" loading="lazy">
+          {%- endif -%}
+        </a>
+        <p>{{ section.settings.about_text }}</p>
+      </div>
       <div>
         <h4>Shop</h4>
         <ul>
-          <li><a href="/collections/jaggery-tea">Jaggery Tea (Gud Ki Chai)</a></li>
-          <li><a href="/collections/classic-tea">Classic &amp; Black Gold Tea</a></li>
-          <li><a href="/collections/sugar-premix">Sugar Tea Premix</a></li>
+          {%- for link in linklists[section.settings.menu].links -%}
+            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+          {%- else -%}
+            <li><a href="{{ routes.collections_url }}/jaggery-premix-tea">Jaggery Premix Tea</a></li>
+            <li><a href="{{ routes.collections_url }}/classic-tea">Classic Tea</a></li>
+            <li><a href="{{ routes.collections_url }}/black-gold-tea">Black Gold Tea</a></li>
+            <li><a href="{{ routes.collections_url }}/super-gold-tea">Super Gold Tea</a></li>
+            <li><a href="{{ routes.all_products_collection_url }}">All teas</a></li>
+          {%- endfor -%}
         </ul>
       </div>
-
       <div>
         <h4>Connect</h4>
         <ul>
-          <li><a href="{{ settings.instagram_url | default: 'https://www.instagram.com/paraambanaturals' }}" target="_blank" rel="noopener">Instagram @paraambanaturals</a></li>
+          <li><a href="{{ settings.instagram_url | default: 'https://www.instagram.com/paraambanaturals' }}" target="_blank" rel="noopener">Instagram</a></li>
           <li><a href="https://www.instagram.com/paraambachayco" target="_blank" rel="noopener">Paraamba Chayco</a></li>
           <li><a href="{{ settings.amazon_url | default: 'https://amzn.in/d/hUJxnGY' }}" target="_blank" rel="noopener">Buy on Amazon</a></li>
+          <li><a href="/pages/about">About us</a></li>
+          <li><a href="/pages/contact">Contact</a></li>
         </ul>
       </div>
-
       <div>
-        <h4>Orders &amp; Franchise</h4>
+        <h4>Orders &amp; franchise</h4>
         <ul>
-          <li>Orders: {{ settings.whatsapp_number | default: '+91 8120053456' }}</li>
-          <li>Franchise: +91 81200 53454</li>
+          <li><a href="https://wa.me/{{ settings.whatsapp_number | default: '+91 8120053456' | remove: '+' | remove: ' ' }}" target="_blank" rel="noopener">WhatsApp {{ settings.whatsapp_number | default: '+91 8120053456' }}</a></li>
+          <li>Franchise: {{ section.settings.franchise_phone }}</li>
           <li>{{ settings.parent_company | default: 'MKG OVERSEAS LLP' }}</li>
         </ul>
       </div>
     </div>
+  </div>
 
-    <div class="footer-bottom">
-      <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }} &bull; {{ settings.parent_company | default: 'MKG OVERSEAS LLP' }}</span>
-      <span>Pure | Natural | Healthy</span>
-    </div>
+  <div class="footer-word" aria-hidden="true">Paraamba</div>
+
+  <div class="container footer-bottom">
+    <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }} · {{ settings.parent_company | default: 'MKG OVERSEAS LLP' }}</span>
+    {%- if shop.enabled_payment_types.size > 0 -%}
+      <ul class="footer-pay" aria-label="Payment methods">
+        {%- for type in shop.enabled_payment_types -%}<li>{{ type | payment_type_svg_tag }}</li>{%- endfor -%}
+      </ul>
+    {%- endif -%}
+    <nav class="footer-legal" aria-label="Policies">
+      <a href="/pages/about">About us</a>
+      <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy policy</a>
+      <a href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">Shipping policy</a>
+    </nav>
   </div>
 </footer>
 
@@ -45,12 +94,14 @@
 {
   "name": "Footer",
   "settings": [
-    {
-      "type": "textarea",
-      "id": "about_text",
-      "label": "About text",
-      "default": "Paraamba Naturals, a signature line by MKG Overseas LLP, brings you authentic Indian Jaggery Tea (Gud Ki Chai) and premium garden tea blends."
-    }
+    { "type": "textarea", "id": "about_text", "label": "About text", "default": "Paraamba Naturals brings you authentic Indian Jaggery Tea (Gud Ki Chai) and premium garden tea blends." },
+    { "type": "link_list", "id": "menu", "label": "Shop links menu" },
+    { "type": "text", "id": "marquee", "label": "Marquee text", "default": "Har sip mein desipan" },
+    { "type": "text", "id": "news_eyebrow", "label": "Newsletter eyebrow", "default": "The chai letter" },
+    { "type": "text", "id": "news_heading", "label": "Newsletter heading", "default": "New blends, recipes & offers — straight to your inbox." },
+    { "type": "text", "id": "news_note", "label": "Newsletter note", "default": "No spam. Just good chai." },
+    { "type": "text", "id": "news_success", "label": "Newsletter success", "default": "Welcome to the Paraamba family!" },
+    { "type": "text", "id": "franchise_phone", "label": "Franchise phone", "default": "+91 81200 53454" }
   ]
 }
 {% endschema %}

@@ -1,0 +1,427 @@
+{%- comment -%}
+  Paraamba Story: premium scroll-driven homepage built from REAL images (no 3D).
+  JS/CSS: assets/paraamba-story.js + paraamba-story.css (GSAP + Lenis), built from /paraamba-3d.
+  Pack cutouts: product metafield paraamba.cutout (file) → shipped asset pack-<handle>.webp → product photo.
+{%- endcomment -%}
+
+{%- liquid
+  comment
+    Order: a chosen collection keeps its own (manual) sort. Otherwise products follow the
+    handle list in "Product order"; handles that don't exist are skipped.
+  endcomment
+  if section.settings.collection != blank
+    assign story_products = section.settings.collection.products
+  else
+    assign story_products = '' | split: ''
+    assign order_handles = section.settings.product_order | split: ','
+    for oh in order_handles
+      assign match = collections.all.products | where: 'handle', oh
+      assign story_products = story_products | concat: match
+    endfor
+    if story_products.size == 0
+      assign story_products = collections.all.products
+    endif
+  endif
+  assign max = section.settings.max_products
+  assign feature = section.settings.feature_product
+  if feature == blank
+    assign feature = all_products['super-gold-kadak-chai']
+  endif
+  assign ingredient_blocks = section.blocks | where: 'type', 'ingredient'
+  assign visit_blocks = section.blocks | where: 'type', 'visit_card'
+  assign product_count = story_products.size | at_most: max
+  assign shipped_cutouts = 'jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
+  assign shipped_ingredients = 'gud,elaichi,adrak,patti' | split: ','
+-%}
+
+{{ 'paraamba-story.css' | asset_url | stylesheet_tag }}
+
+<section class="pstory" id="pstory-{{ section.id }}" data-paraamba-story data-section-id="{{ section.id }}"
+  style="--n: {{ product_count | at_least: 1 }}; --stops: {{ ingredient_blocks.size | plus: 1 }};">
+
+  {%- comment -%} fixed layers, clipped to this section {%- endcomment -%}
+  <div class="ps-bg" aria-hidden="true"></div>
+  <div class="ps-decor" aria-hidden="true">
+    <div class="ps-word"><span data-hero-word>{{ story_products.first.title | split: '—' | first | split: '(' | first }}</span></div>
+    <div class="ps-arch">
+      <svg class="ps-ring" viewBox="0 0 600 600">
+        <defs><path id="ps-circle-{{ section.id }}" d="M300,300 m-262,0 a262,262 0 1,1 524,0 a262,262 0 1,1 -524,0" /></defs>
+        <text><textPath href="#ps-circle-{{ section.id }}" textLength="1640">{{ section.settings.circle_text | upcase }}</textPath></text>
+      </svg>
+    </div>
+  </div>
+  <div class="ps-stage" aria-hidden="true" data-stage>
+    {%- for p in story_products limit: max -%}
+      {%- liquid
+        assign cut = ''
+        assign cutout_file = p.metafields.paraamba.cutout.value
+        if cutout_file
+          assign cut = cutout_file | image_url: width: 1400
+        elsif shipped_cutouts contains p.handle
+          assign cut = 'pack-' | append: p.handle | append: '.webp' | asset_url
+        endif
+      -%}
+      <figure class="ps-pack {% if cut != '' %}is-cutout{% else %}is-photo{% endif %}" data-pack="{{ forloop.index0 }}">
+        {%- if cut != '' -%}
+          <img src="{{ cut }}" alt="" width="900" height="1300" {% unless forloop.first %}loading="lazy"{% endunless %} fetchpriority="{% if forloop.first %}high{% else %}low{% endif %}">
+        {%- elsif p.featured_image -%}
+          <img src="{{ p.featured_image | image_url: width: 1200 }}" alt="" width="1200" height="1200" loading="lazy">
+        {%- endif -%}
+      </figure>
+    {%- endfor -%}
+    {%- for k in shipped_ingredients -%}
+      <img class="ps-floater ps-floater--{{ k }}" data-floater="{{ k }}" src="{{ 'float-' | append: k | append: '.webp' | asset_url }}" alt="" width="700" height="460" loading="lazy">
+    {%- endfor -%}
+  </div>
+  <div class="ps-cursor" aria-hidden="true"><span></span></div>
+  <img class="ps-float" alt="" aria-hidden="true" width="260" height="320">
+
+  <div class="ps-loader" aria-hidden="true">
+    <div class="ps-loader__inner">
+      {%- render 'paraamba-mark', class: 'ps-loader__mark' -%}
+      <div class="ps-loader__num"><span data-loader-num>0</span>%</div>
+      <div class="ps-loader__bar"><i></i></div>
+      <p>{{ section.settings.loader_text }}</p>
+    </div>
+  </div>
+
+  {%- comment -%} 01 · HERO: real pack slider (Agrumea-style) {%- endcomment -%}
+  <div class="ps-pin ps-hero" data-step="hero" style="--len: calc(var(--n) * 85vh + 60vh);">
+    <div class="ps-sticky">
+      <h1 class="ps-visually-hidden">{{ section.settings.hero_heading }}</h1>
+      <div class="ps-hero__info">
+        <p class="ps-eyebrow">{{ section.settings.hero_eyebrow }}</p>
+        <div class="ps-count"><b data-hero-idx>01</b> / {{ product_count | prepend: '0' | slice: -2, 2 }}</div>
+        <div class="ps-swap" data-hero-swap>
+          <p class="ps-line" data-hero-line>{{ story_products.first.type }}</p>
+          <h2 class="ps-name" data-hero-name>{{ story_products.first.title }}</h2>
+          <p class="ps-sub" data-hero-sub>{{ story_products.first.description | strip_html | truncatewords: 18 }}</p>
+        </div>
+        <div class="ps-buy">
+          <span class="ps-price" data-hero-price>{{ story_products.first.price | money_without_trailing_zeros }}</span>
+          <button type="button" class="ps-btn ps-btn--solid" data-hero-add data-cursor="Add">{{ 'products.product.add_to_cart' | t }}</button>
+          <a href="{{ story_products.first.url }}" class="ps-btn ps-btn--ghost" data-hero-link data-cursor="View">{{ section.settings.view_label }}</a>
+        </div>
+        <div class="ps-bars" data-hero-bars>
+          {%- for p in story_products limit: max -%}<button type="button" aria-label="{{ p.title | escape }}" data-goto="{{ forloop.index0 }}"><i></i></button>{%- endfor -%}
+        </div>
+      </div>
+      <div class="ps-scrollcue"><span></span>Scroll to discover</div>
+    </div>
+  </div>
+
+  <div class="ps-marquee" aria-hidden="true">
+    <div class="ps-marquee__track">
+      {%- for i in (1..2) -%}<span>{% for p in story_products limit: max %}{{ p.title | split: '(' | first | strip }} ✦ {% endfor %}</span>{%- endfor -%}
+    </div>
+  </div>
+
+  {%- comment -%} 02 · MANIFESTO {%- endcomment -%}
+  <div class="ps-manifesto" data-step="manifesto">
+    <p class="ps-eyebrow">{{ section.settings.manifesto_eyebrow }}</p>
+    <div class="ps-manifesto__text" data-words>{{ section.settings.manifesto_text }}</div>
+    <p class="ps-signature">{{ section.settings.manifesto_signature }}</p>
+  </div>
+
+  {%- comment -%} 03 · INGREDIENT TOUR: a camera move across one real photo {%- endcomment -%}
+  {%- if ingredient_blocks.size > 0 -%}
+  {%- liquid
+    if section.settings.tour_image != blank
+      assign tour_src = section.settings.tour_image | image_url: width: 2400
+      assign tour_ratio = section.settings.tour_image.aspect_ratio
+    else
+      assign tour_src = 'hero-banner.jpg' | asset_url
+      assign tour_ratio = 1.7917
+    endif
+  -%}
+  <div class="ps-pin ps-tour" data-step="tour" style="--len: calc(var(--stops) * 120vh + 40vh);">
+    <div class="ps-sticky ps-tour__sticky">
+      <div class="ps-tour__frame" data-tour-frame style="--ratio: {{ tour_ratio }};">
+        <img class="ps-tour__img" src="{{ tour_src }}" alt="{{ section.settings.tour_heading | escape }}" width="2400" height="1340" loading="lazy" data-tour-img>
+        <div class="ps-tour__vignette"></div>
+        {%- for block in ingredient_blocks -%}
+          <span class="ps-hotspot" data-hotspot style="--x: {{ block.settings.focus_x }}%; --y: {{ block.settings.focus_y }}%;"><i></i></span>
+        {%- endfor -%}
+      </div>
+      <div class="ps-tour__intro" data-tour-intro>
+        <p class="ps-eyebrow">{{ section.settings.tour_eyebrow }}</p>
+        <h2 class="ps-h2">{{ section.settings.tour_heading }}</h2>
+      </div>
+      <div class="ps-tour__cards">
+        {%- for block in ingredient_blocks -%}
+          <article class="ps-card-ing" data-stop data-x="{{ block.settings.focus_x }}" data-y="{{ block.settings.focus_y }}" data-zoom="{{ block.settings.zoom }}" {{ block.shopify_attributes }}>
+            {%- assign ing_key = block.settings.title | handleize -%}
+            {%- if block.settings.image != blank -%}
+              <img class="ps-card-ing__img" src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.title | escape }}" width="700" height="525" loading="lazy">
+            {%- elsif shipped_ingredients contains ing_key -%}
+              <img class="ps-card-ing__img" src="{{ 'ingredient-' | append: ing_key | append: '.webp' | asset_url }}" alt="{{ block.settings.title | escape }}" width="700" height="525" loading="lazy">
+            {%- endif -%}
+            <p class="ps-eyebrow">{{ section.settings.ingredient_label }} 0{{ forloop.index }}</p>
+            <h3 data-en="{{ block.settings.title | escape }}" data-hi="{{ block.settings.hindi | escape }}">{{ block.settings.title }}</h3>
+            <p class="ps-card-ing__hindi"><span data-hi-line="{{ block.settings.hindi | escape }}">{{ block.settings.hindi }}</span> · {{ block.settings.meaning }}</p>
+            <p class="ps-card-ing__text">{{ block.settings.text }}</p>
+          </article>
+        {%- endfor -%}
+      </div>
+      <div class="ps-tour__progress"><span data-tour-num>01</span><i><b data-tour-bar></b></i><span>0{{ ingredient_blocks.size }}</span></div>
+    </div>
+  </div>
+  {%- endif -%}
+
+  {%- comment -%} 04 · RITUAL FILM: scroll-scrubbed frames or video (shown once media is set) {%- endcomment -%}
+  {%- liquid
+    assign has_frames = false
+    if section.settings.frames_url != blank and section.settings.frame_count > 1
+      assign has_frames = true
+    endif
+  -%}
+  {%- if has_frames or section.settings.ritual_video != blank -%}
+  <div class="ps-pin ps-film" data-step="film" style="--len: 600vh;">
+    <div class="ps-sticky ps-film__sticky">
+      {%- if has_frames -%}
+        <canvas class="ps-film__canvas" data-film-frames data-url="{{ section.settings.frames_url | escape }}" data-count="{{ section.settings.frame_count }}" data-mobile-url="{{ section.settings.frames_url_mobile | escape }}"></canvas>
+      {%- else -%}
+        {{ section.settings.ritual_video | video_tag: muted: true, playsinline: true, preload: 'auto', class: 'ps-film__video', image_size: '1600x' }}
+      {%- endif -%}
+      <div class="ps-film__shade"></div>
+      <div class="ps-film__copy">
+        <p class="ps-eyebrow">{{ section.settings.ritual_eyebrow }}</p>
+        <h2 class="ps-h2">{{ section.settings.ritual_heading }}</h2>
+        <ol class="ps-steps">
+          {%- assign ritual_lines = section.settings.ritual_steps | newline_to_br | split: '<br />' -%}
+          {%- assign step_n = 0 -%}
+          {%- for line in ritual_lines -%}
+            {%- assign parts = line | split: '|' -%}
+            {%- assign step_title = parts[0] | strip -%}
+            {%- if step_title == blank -%}{%- continue -%}{%- endif -%}
+            {%- assign step_n = step_n | plus: 1 -%}
+            <li class="ps-step" data-ritual-step><span>0{{ step_n }}</span><div><h3>{{ step_title }}</h3><p>{{ parts[1] | strip }}</p></div></li>
+          {%- endfor -%}
+        </ol>
+        <div class="ps-timer"><span data-timer>0:00</span><i><b data-timer-bar></b></i></div>
+      </div>
+    </div>
+  </div>
+  {%- endif -%}
+
+  {%- comment -%} 05 · SHOP LIST with cursor-following real photo {%- endcomment -%}
+  <div class="ps-shop" id="shop" data-step="shop">
+    <div class="ps-shop__head">
+      <div>
+        <p class="ps-eyebrow">{{ section.settings.shop_eyebrow }}</p>
+        <h2 class="ps-h2">{{ section.settings.shop_heading }}</h2>
+      </div>
+      {%- assign types = story_products | map: 'type' | uniq -%}
+      <div class="ps-tabs" role="tablist">
+        <button type="button" class="is-on" data-tab="*">{{ section.settings.all_label }}</button>
+        {%- for t in types -%}{%- if t != blank -%}<button type="button" data-tab="{{ t | handleize }}">{{ t }}</button>{%- endif -%}{%- endfor -%}
+      </div>
+    </div>
+    <ul class="ps-menu">
+      {%- for p in story_products limit: max -%}
+        {%- assign v = p.selected_or_first_available_variant -%}
+        <li class="ps-row" data-type="{{ p.type | handleize }}" data-img="{{ p.featured_image | image_url: width: 700 }}">
+          <a href="{{ p.url }}" class="ps-row__link" data-cursor="View">
+            <span class="ps-row__num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+            <span class="ps-row__name">{{ p.title | split: '(' | first | strip }}</span>
+            <span class="ps-row__type">{{ p.type }}{% if p.variants.size > 1 %} · {{ p.variants.size }} sizes{% endif %}</span>
+            <span class="ps-row__price">{% if p.price_varies %}{{ p.price_min | money_without_trailing_zeros }}+{% else %}{{ p.price | money_without_trailing_zeros }}{% endif %}</span>
+          </a>
+          <button type="button" class="ps-row__add" data-add="{{ v.id }}" {% unless p.available %}disabled{% endunless %} aria-label="{{ 'products.product.add_to_cart' | t }}: {{ p.title | escape }}" data-cursor="Add">+</button>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <a href="{{ section.settings.collection.url | default: routes.all_products_collection_url }}" class="ps-btn ps-btn--ghost ps-shop__all">{{ section.settings.shop_all_label }}</a>
+  </div>
+
+  {%- comment -%} 06 · FEATURE PRODUCT (real photo) {%- endcomment -%}
+  {%- if feature != blank -%}
+  <div class="ps-pin ps-feature" data-step="feature" style="--len: 200vh;">
+    <div class="ps-sticky">
+      <div class="ps-feature__media" data-feature-media>
+        {%- if feature.featured_image -%}
+          <img src="{{ feature.featured_image | image_url: width: 1400 }}" alt="{{ feature.title | escape }}" width="1400" height="1400" loading="lazy">
+        {%- endif -%}
+      </div>
+      <div class="ps-feature__copy">
+        <p class="ps-eyebrow">{{ section.settings.feature_eyebrow }}</p>
+        <h2 class="ps-h2">{{ section.settings.feature_heading }}</h2>
+        <p>{{ section.settings.feature_text }}</p>
+        <div class="ps-buy">
+          <span class="ps-price">{{ feature.price | money_without_trailing_zeros }}</span>
+          <button type="button" class="ps-btn ps-btn--gold" data-add="{{ feature.selected_or_first_available_variant.id }}" data-cursor="Add">{{ 'products.product.add_to_cart' | t }}</button>
+          <a href="{{ feature.url }}" class="ps-btn ps-btn--ghost ps-btn--light" data-cursor="View">{{ section.settings.view_label }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {%- endif -%}
+
+  {%- comment -%} 07 · VISIT {%- endcomment -%}
+  <div class="ps-visit" data-step="visit">
+    <div class="ps-visit__grid">
+      <div>
+        <img class="ps-visit__logo" src="{{ 'chayco-logo.png' | asset_url }}" alt="Paraamba Chayco" width="700" height="700" loading="lazy">
+        <p class="ps-eyebrow">{{ section.settings.visit_eyebrow }}</p>
+        <h2 class="ps-h2" data-words>{{ section.settings.visit_heading }}</h2>
+        <p class="ps-open" data-open data-from="{{ section.settings.open_hour }}" data-to="{{ section.settings.close_hour }}"><i></i><span>{{ section.settings.open_hour }}:00 – {{ section.settings.close_hour }}:00 IST</span></p>
+      </div>
+      <div class="ps-cards">
+        {%- for block in visit_blocks -%}
+          {%- liquid
+            assign card_img = ''
+            if block.settings.image != blank
+              assign card_img = block.settings.image | image_url: width: 900
+            elsif block.settings.asset != blank
+              assign card_img = block.settings.asset | asset_url
+            endif
+            assign card_icon = block.settings.icon
+          -%}
+          <a class="ps-card{% if card_img != '' %} has-media{% endif %}{% if card_icon != 'none' and card_icon != blank %} has-icon{% endif %}" href="{{ block.settings.url | default: '#' }}" {% if block.settings.url contains 'http' %}target="_blank" rel="noopener"{% endif %} data-cursor="Open" {{ block.shopify_attributes }}>
+            {%- if card_img != '' -%}
+              <div class="ps-card__media{% if block.settings.contain %} is-contain{% endif %}"><img src="{{ card_img }}" alt="{{ block.settings.title | escape }}" width="900" height="600" loading="lazy"></div>
+            {%- elsif card_icon == 'instagram' -%}
+              <div class="ps-card__icon ps-card__icon--ig" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="56" height="56"><defs><radialGradient id="ig-{{ section.id }}" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="2" y="2" width="44" height="44" rx="12" fill="url(#ig-{{ section.id }})"/><rect x="11" y="11" width="26" height="26" rx="8" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="24" cy="24" r="6.4" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="32.2" cy="15.8" r="2" fill="#fff"/></svg>
+              </div>
+            {%- elsif card_icon == 'amazon' -%}
+              <div class="ps-card__icon ps-card__icon--amz" aria-hidden="true">
+                <svg viewBox="0 0 120 44" width="120" height="44"><text x="4" y="26" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" letter-spacing="-0.5" fill="#fff">amazon</text><path d="M10 31.5 Q50 44 92 31" fill="none" stroke="#FF9900" stroke-width="3.6" stroke-linecap="round"/><path d="M85 27.6 L93.5 30.6 L88.6 37.6" fill="none" stroke="#FF9900" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            {%- endif -%}
+            <span>0{{ forloop.index }}</span>
+            <h3>{{ block.settings.title }}</h3>
+            <p>{{ block.settings.text }}</p>
+          </a>
+        {%- endfor -%}
+      </div>
+    </div>
+    <div class="ps-bigword" aria-hidden="true">{{ section.settings.big_word }}</div>
+  </div>
+
+  <script type="application/json" data-story-json>
+    {
+      "products": [
+        {%- for p in story_products limit: max -%}
+          {
+            "handle": {{ p.handle | json }},
+            "title": {{ p.title | json }},
+            "type": {{ p.type | json }},
+            "url": {{ p.url | json }},
+            "desc": {{ p.description | strip_html | truncatewords: 22 | json }},
+            "pack": {{ p.metafields.paraamba.pack.value | json }},
+            "variants": [
+              {%- for v in p.variants -%}
+                { "id": {{ v.id | json }}, "title": {{ v.title | json }}, "price": {{ v.price | json }}, "available": {{ v.available | json }} }{% unless forloop.last %},{% endunless %}
+              {%- endfor -%}
+            ]
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+</section>
+
+<script src="{{ 'paraamba-story.js' | asset_url }}" type="module" defer></script>
+
+{% schema %}
+{
+  "name": "Paraamba Story",
+  "tag": "div",
+  "class": "pstory-section",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "header", "content": "Products" },
+    { "type": "collection", "id": "collection", "label": "Products collection", "info": "Optional. If set, the collection's own sort order is used and 'Product order' is ignored." },
+    { "type": "textarea", "id": "product_order", "label": "Product order (handles, comma-separated)", "default": "jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,classic-tea,black-gold-elaichi-tea,super-gold-kadak-chai" },
+    { "type": "range", "id": "max_products", "label": "Max products in hero slider", "min": 3, "max": 12, "step": 1, "default": 8 },
+    { "type": "text", "id": "loader_text", "label": "Loader text", "default": "Brewing something desi…" },
+    { "type": "header", "content": "Hero slider" },
+    { "type": "text", "id": "hero_heading", "label": "SEO heading (H1, hidden)", "default": "Paraamba Naturals — Jaggery Tea (Gud Ki Chai) & garden-fresh chai" },
+    { "type": "text", "id": "hero_eyebrow", "label": "Eyebrow", "default": "Pure · Natural · Healthy" },
+    { "type": "text", "id": "circle_text", "label": "Rotating circle text", "default": "Har sip mein desipan · Pure · Natural · Healthy · Zero refined sugar · " },
+    { "type": "text", "id": "view_label", "label": "View button label", "default": "View" },
+    { "type": "header", "content": "Manifesto" },
+    { "type": "text", "id": "manifesto_eyebrow", "label": "Eyebrow", "default": "Our craft & heritage" },
+    { "type": "richtext", "id": "manifesto_text", "label": "Text (italic = gold)", "default": "<p>Purani parampara, naye andaaz mein. We replaced refined white sugar with pure Indian <em>gud</em> — and kept everything else your dadi loved about a proper cup of chai.</p>" },
+    { "type": "text", "id": "manifesto_signature", "label": "Signature", "default": "— Paraamba Naturals · MKG Overseas LLP" },
+    { "type": "header", "content": "Ingredient tour" },
+    { "type": "image_picker", "id": "tour_image", "label": "Tour photo", "info": "One wide photo that shows every ingredient. Each Ingredient block zooms to its own point. Default: hero-banner.jpg." },
+    { "type": "text", "id": "tour_eyebrow", "label": "Eyebrow", "default": "What goes into every cup" },
+    { "type": "text", "id": "tour_heading", "label": "Heading", "default": "From kitchen to kulhad." },
+    { "type": "text", "id": "ingredient_label", "label": "Card label", "default": "Ingredient" },
+    { "type": "header", "content": "Ritual film (optional)" },
+    { "type": "paragraph", "content": "Scroll-scrubbed real footage. Either upload frames to Content → Files and paste one frame URL with {n} for the number, or upload a video. The section stays hidden until one is set." },
+    { "type": "text", "id": "frames_url", "label": "Frame URL pattern", "info": "e.g. https://cdn.shopify.com/s/files/1/xxxx/files/chai-{n}.webp (n = 001…)" },
+    { "type": "text", "id": "frames_url_mobile", "label": "Mobile frame URL pattern (optional)" },
+    { "type": "range", "id": "frame_count", "label": "Number of frames", "min": 0, "max": 400, "step": 10, "default": 0 },
+    { "type": "video", "id": "ritual_video", "label": "…or a video (scrubbed by scroll)" },
+    { "type": "text", "id": "ritual_eyebrow", "label": "Eyebrow", "default": "How to make" },
+    { "type": "text", "id": "ritual_heading", "label": "Heading", "default": "Boil it the desi way." },
+    { "type": "textarea", "id": "ritual_steps", "label": "Steps", "info": "One step per line: Title | text", "default": "Heat milk | Heat milk in a pan, one cup per serving.\nAdd the premix | 1–2 spoons of Paraamba tea premix, to taste.\nBoil | Stir and boil for 3 to 5 minutes.\nStrain & serve | Into a kulhad. Har sip mein desipan." },
+    { "type": "header", "content": "Shop list" },
+    { "type": "text", "id": "shop_eyebrow", "label": "Eyebrow", "default": "The collection" },
+    { "type": "text", "id": "shop_heading", "label": "Heading", "default": "Every blend, one desi soul." },
+    { "type": "text", "id": "all_label", "label": "All tab label", "default": "All" },
+    { "type": "text", "id": "shop_all_label", "label": "Shop all button", "default": "Shop all teas" },
+    { "type": "header", "content": "Feature product" },
+    { "type": "product", "id": "feature_product", "label": "Feature product", "info": "Defaults to Super Gold Kadak Chai." },
+    { "type": "text", "id": "feature_eyebrow", "label": "Eyebrow", "default": "Value pack · 1kg" },
+    { "type": "text", "id": "feature_heading", "label": "Heading", "default": "Super Gold Kadak Chai." },
+    { "type": "textarea", "id": "feature_text", "label": "Text", "default": "Premium garden kadak chai in a reusable woven jhola — strong enough for the whole family, beautiful enough to keep." },
+    { "type": "header", "content": "Visit" },
+    { "type": "text", "id": "visit_eyebrow", "label": "Eyebrow", "default": "Paraamba Chayco" },
+    { "type": "text", "id": "visit_heading", "label": "Heading", "default": "Taste our blends live at our café & franchise outlets." },
+    { "type": "range", "id": "open_hour", "label": "Opens (hour, IST)", "min": 0, "max": 23, "step": 1, "default": 8 },
+    { "type": "range", "id": "close_hour", "label": "Closes (hour, IST)", "min": 1, "max": 24, "step": 1, "default": 22 },
+    { "type": "text", "id": "big_word", "label": "Big footer word", "default": "Paraamba" }
+  ],
+  "blocks": [
+    {
+      "type": "ingredient",
+      "name": "Ingredient (tour stop)",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Gud" },
+        { "type": "text", "id": "hindi", "label": "Hindi", "default": "गुड़" },
+        { "type": "text", "id": "meaning", "label": "Meaning", "default": "Natural jaggery" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Unrefined, sun-gold sweetness rich in iron and minerals." },
+        { "type": "range", "id": "focus_x", "label": "Zoom point — left/right (%)", "min": 0, "max": 100, "step": 1, "default": 50 },
+        { "type": "range", "id": "focus_y", "label": "Zoom point — top/bottom (%)", "min": 0, "max": 100, "step": 1, "default": 50 },
+        { "type": "range", "id": "zoom", "label": "Zoom (%)", "min": 100, "max": 400, "step": 10, "default": 240 },
+        { "type": "image_picker", "id": "image", "label": "Close-up photo (optional)" }
+      ]
+    },
+    {
+      "type": "visit_card",
+      "name": "Visit card",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Chayco cafés" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Find an outlet near you" },
+        { "type": "url", "id": "url", "label": "Link" },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "asset", "label": "…or theme asset file name", "info": "e.g. chayco-cafe.webp. Used when no image is picked." },
+        { "type": "checkbox", "id": "contain", "label": "Show whole image (no crop)", "default": false },
+        { "type": "select", "id": "icon", "label": "Logo (when no image)", "default": "none", "options": [
+          { "value": "none", "label": "None" },
+          { "value": "instagram", "label": "Instagram" },
+          { "value": "amazon", "label": "Amazon" }
+        ] }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Paraamba Story",
+      "blocks": [
+        { "type": "ingredient", "settings": { "title": "Gud", "hindi": "गुड़", "meaning": "Natural jaggery", "focus_x": 35, "focus_y": 76, "zoom": 260 } },
+        { "type": "ingredient", "settings": { "title": "Elaichi", "hindi": "इलायची", "meaning": "Green cardamom", "focus_x": 46, "focus_y": 86, "zoom": 300 } },
+        { "type": "ingredient", "settings": { "title": "Adrak", "hindi": "अदरक", "meaning": "Fresh ginger", "focus_x": 72, "focus_y": 74, "zoom": 260 } },
+        { "type": "ingredient", "settings": { "title": "Patti", "hindi": "पत्ती", "meaning": "Garden-fresh leaf", "focus_x": 66, "focus_y": 88, "zoom": 280 } },
+        { "type": "ingredient", "settings": { "title": "Kulhad", "hindi": "कुल्हड़", "meaning": "Served the desi way", "focus_x": 52, "focus_y": 48, "zoom": 200 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

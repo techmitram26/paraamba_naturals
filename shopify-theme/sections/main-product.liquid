@@ -1,165 +1,294 @@
-<section class="section-pad">
-  <div class="container hero-grid" style="align-items:start;">
-    <div>
-      <div class="hero-media" style="aspect-ratio:1/1;">
-        {% if product.featured_image %}
-          <img id="MainProductImage" src="{{ product.featured_image | image_url: width: 1200 }}" alt="{{ product.title | escape }}">
-        {% else %}
-          {{ 'product-1' | placeholder_svg_tag }}
-        {% endif %}
-      </div>
+{%- comment -%}
+  Premium product page: a scroll story like the homepage, built from real images.
+  JS/CSS: assets/paraamba-product.js + paraamba-product.css (built from /paraamba-3d).
+{%- endcomment -%}
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign h = product.handle
 
-      {% if product.images.size > 1 %}
-        <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;">
-          {% for image in product.images %}
-            <button type="button" onclick="document.getElementById('MainProductImage').src='{{ image | image_url: width: 1200 }}'" style="padding:0;border:2px solid var(--border);border-radius:10px;overflow:hidden;width:72px;height:72px;cursor:pointer;background:#fff;">
-              <img src="{{ image | image_url: width: 200 }}" alt="{{ product.title | escape }}" style="width:100%;height:100%;object-fit:cover;">
-            </button>
-          {% endfor %}
-        </div>
-      {% endif %}
+  comment
+    Pack colour (hero tint, arch): metafield paraamba.pack.band → defaults by handle
+  endcomment
+  assign band = product.metafields.paraamba.pack.value.band
+  if band == blank
+    case h
+      when 'jaggery-tea-cardamom'
+        assign band = '#1F4A2E'
+      when 'jaggery-tea-ginger'
+        assign band = '#5E5213'
+      when 'jaggery-tea-coffee'
+        assign band = '#4A2C1C'
+      when 'black-gold-elaichi-tea'
+        assign band = '#5B2A6E'
+      when 'classic-tea'
+        assign band = '#15181C'
+      when 'super-gold-kadak-chai'
+        assign band = '#5A0F1C'
+      when 'sugar-tea-readymix-ginger'
+        assign band = '#C67C2E'
+      when 'sugar-tea-readymix-masala'
+        assign band = '#A3341F'
+      else
+        assign band = '#1F4A2E'
+    endcase
+  endif
+
+  comment
+    Hero image: transparent cutout (metafield paraamba.cutout → shipped asset) → product photo
+  endcomment
+  assign shipped_cutouts = 'jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
+  assign cut = ''
+  assign cutout_file = product.metafields.paraamba.cutout.value
+  if cutout_file
+    assign cut = cutout_file | image_url: width: 1400
+  elsif shipped_cutouts contains h
+    assign cut = 'pack-' | append: h | append: '.webp' | asset_url
+  endif
+
+  comment
+    What's inside (real ingredient photos)
+  endcomment
+  if h contains 'coffee'
+    assign inside = 'gud,coffee,patti'
+  elsif h contains 'ginger' or h contains 'adrak'
+    if h contains 'jaggery'
+      assign inside = 'gud,adrak,patti'
+    else
+      assign inside = 'adrak,patti'
+    endif
+  elsif h contains 'masala'
+    assign inside = 'elaichi,adrak,patti'
+  elsif h contains 'cardamom' or h contains 'elaichi'
+    if h contains 'jaggery'
+      assign inside = 'gud,elaichi,patti'
+    else
+      assign inside = 'patti,elaichi'
+    endif
+  else
+    assign inside = 'patti'
+  endif
+  assign inside_list = inside | split: ','
+  assign short = product.title | split: '(' | first | split: '—' | last | strip
+-%}
+
+{{ 'paraamba-product.css' | asset_url | stylesheet_tag }}
+
+<div class="pp" data-pdp style="--band: {{ band }};" data-handle="{{ h }}" data-inside="{{ inside }}">
+  <div class="pp-cursor" aria-hidden="true"><span></span></div>
+
+  {%- comment -%} 01 · HERO {%- endcomment -%}
+  <section class="pp-hero" data-pp-hero>
+    <div class="pp-hero__word" aria-hidden="true"><span>{{ short }}</span></div>
+    <div class="pp-hero__arch" aria-hidden="true">
+      <svg class="pp-ring" viewBox="0 0 600 600">
+        <defs><path id="pp-circle" d="M300,300 m-262,0 a262,262 0 1,1 524,0 a262,262 0 1,1 -524,0" /></defs>
+        <text><textPath href="#pp-circle" textLength="1640">HAR SIP MEIN DESIPAN · PURE · NATURAL · HEALTHY · ZERO REFINED SUGAR · </textPath></text>
+      </svg>
+    </div>
+    <div class="pp-hero__stage" data-pp-stage>
+      {%- assign float_assets = 'gud,elaichi,adrak,patti' | split: ',' -%}
+      {%- for k in inside_list -%}
+        {%- unless float_assets contains k -%}{%- continue -%}{%- endunless -%}
+        <img class="pp-float pp-float--{{ forloop.index }}" data-pp-float src="{{ 'float-' | append: k | append: '.webp' | asset_url }}" alt="" width="700" height="460">
+      {%- endfor -%}
+      <div class="pp-pack {% if cut == '' %}is-photo{% endif %}" data-pp-pack>
+        {%- if cut != '' -%}
+          <img src="{{ cut }}" alt="{{ product.title | escape }}" width="900" height="1300" fetchpriority="high">
+        {%- elsif product.featured_image -%}
+          <img src="{{ product.featured_image | image_url: width: 1400 }}" alt="{{ product.title | escape }}" width="1400" height="1400" fetchpriority="high">
+        {%- endif -%}
+      </div>
     </div>
 
-    <div>
-      <span class="eyebrow">{{ product.type | default: 'Paraamba Naturals' }}</span>
-      <h1 style="margin-bottom:10px;">{{ product.title }}</h1>
-      <div id="ProductPrice" style="font-size:1.65rem;font-weight:700;color:var(--accent);margin-bottom:18px;">
-        {{ product.selected_or_first_available_variant.price | money }}
-      </div>
+    <div class="pp-hero__info" data-pp-info>
+      <a href="{{ routes.all_products_collection_url }}" class="pp-back" data-cursor="Back">← All teas</a>
+      <p class="pp-eyebrow">{{ product.type | default: 'Paraamba Naturals' }}</p>
+      <h1 class="pp-title">{{ product.title }}</h1>
+      <div class="pp-price" data-pp-price>{{ current.price | money_without_trailing_zeros }}</div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;">
-        <span class="badge-pill">Pure | Natural | Healthy</span>
-        {% if product.tags contains 'No Refined Sugar' or product.type == 'Jaggery Tea' %}
-          <span class="badge-pill">100% Natural Jaggery</span>
-          <span class="badge-pill">Zero Refined Sugar</span>
-        {% endif %}
-        <span class="badge-pill">Ready in 2 Minutes</span>
-      </div>
-
-      <div style="color:var(--text-muted);margin-bottom:24px;">
-        {{ product.description }}
-      </div>
-
-      {% form 'product', product %}
-        <input type="hidden" id="ProductVariantId" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-
-        {% if product.variants.size > 1 %}
-          <div style="margin-bottom:20px;">
-            <div style="font-weight:600;margin-bottom:10px;">Pack Size</div>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;" id="PackSizePills">
-              {% for variant in product.variants %}
-                <button
-                  type="button"
-                  class="pack-pill {% if variant == product.selected_or_first_available_variant %}is-active{% endif %}"
-                  data-variant-id="{{ variant.id }}"
-                  data-variant-price="{{ variant.price | money }}"
-                  style="padding:10px 18px;border-radius:999px;border:1.5px solid {% if variant == product.selected_or_first_available_variant %}var(--primary){% else %}var(--border){% endif %};background:{% if variant == product.selected_or_first_available_variant %}var(--primary){% else %}#fff{% endif %};color:{% if variant == product.selected_or_first_available_variant %}#fff{% else %}var(--primary){% endif %};font-weight:600;cursor:pointer;"
-                >
-                  {{ variant.title }}
-                </button>
-              {% endfor %}
-            </div>
+      {%- form 'product', product, class: 'pp-form' -%}
+        <input type="hidden" name="id" value="{{ current.id }}" data-variant-input>
+        {%- unless product.has_only_default_variant -%}
+          <div class="pp-label">Pack size</div>
+          <div class="pp-variants" role="radiogroup" aria-label="Pack size">
+            {%- for variant in product.variants -%}
+              <button type="button" role="radio" class="pp-pill{% if variant == current %} is-active{% endif %}"
+                aria-checked="{% if variant == current %}true{% else %}false{% endif %}"
+                data-variant-id="{{ variant.id }}" data-variant-price="{{ variant.price | money_without_trailing_zeros | escape }}"
+                {% unless variant.available %}disabled{% endunless %}>{{ variant.title }}</button>
+            {%- endfor -%}
           </div>
-        {% endif %}
-
-        <div style="display:flex;gap:12px;align-items:center;margin-bottom:28px;">
-          <div style="display:inline-flex;align-items:center;border:1.5px solid var(--border);border-radius:999px;background:#fff;overflow:hidden;">
-            <button type="button" id="QtyMinus" style="padding:12px 16px;border:none;background:none;font-size:18px;cursor:pointer;color:var(--primary);">&minus;</button>
-            <input id="ProductQty" type="number" name="quantity" value="1" min="1" style="width:44px;text-align:center;border:none;font-weight:700;font-size:15px;color:var(--primary);background:transparent;">
-            <button type="button" id="QtyPlus" style="padding:12px 16px;border:none;background:none;font-size:18px;cursor:pointer;color:var(--primary);">+</button>
+        {%- endunless -%}
+        <div class="pp-buy">
+          <div class="pp-qty">
+            <button type="button" data-qty-step="-1" aria-label="Decrease quantity">−</button>
+            <input type="number" name="quantity" value="1" min="1" aria-label="{{ 'products.product.quantity' | t }}" data-qty-input>
+            <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
           </div>
-
-          <button type="submit" class="btn btn-primary" style="flex:1;" {% unless product.available %}disabled{% endunless %}>
-            {% if product.available %}
-              {{ 'products.product.add_to_cart' | t }}
-            {% else %}
-              {{ 'products.product.sold_out' | t }}
-            {% endif %}
+          <button type="submit" class="pp-btn pp-btn--solid pp-add" {% unless product.available %}disabled{% endunless %} data-cursor="Add">
+            {%- if product.available -%}{{ 'products.product.add_to_cart' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
           </button>
         </div>
-      {% endform %}
+      {%- endform -%}
 
-      <!-- 2-Minute Brewing Guide -->
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:20px;margin-bottom:18px;">
-        <h3 style="margin-bottom:12px;font-size:1.1rem;">2-Minute Brewing Guide</h3>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:13px;">
-          <div><strong>1. Scoop</strong><br><span style="color:var(--text-muted);">Add 1 tbsp premix to a cup.</span></div>
-          <div><strong>2. Pour</strong><br><span style="color:var(--text-muted);">Add 100ml hot water.</span></div>
-          <div><strong>3. Enjoy</strong><br><span style="color:var(--text-muted);">Stir well &amp; sip warm.</span></div>
+      <ul class="pp-badges">
+        <li>Pure · Natural · Healthy</li>
+        {%- if product.tags contains 'No Refined Sugar' or product.type == 'Jaggery Premix Tea' -%}<li>Zero refined sugar</li>{%- endif -%}
+        <li>Ready in 3–5 minutes</li>
+      </ul>
+    </div>
+    <div class="pp-scrollcue"><span></span>Scroll</div>
+  </section>
+
+  {%- comment -%} 02 · WHAT'S INSIDE {%- endcomment -%}
+  <section class="pp-inside">
+    <div class="pp-wrap">
+      <header class="pp-head" data-reveal>
+        <p class="pp-eyebrow">What's inside</p>
+        <h2 class="pp-h2">Real ingredients.<br><em>Nothing refined.</em></h2>
+      </header>
+      <div class="pp-inside__grid">
+        {%- for k in inside_list -%}{%- render 'paraamba-ingredient', key: k, index: forloop.index -%}{%- endfor -%}
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 03 · EVERY ANGLE (drag-to-turn real photos) {%- endcomment -%}
+  {%- if product.images.size > 1 -%}
+  <section class="pp-angles">
+    <div class="pp-wrap pp-angles__grid">
+      <div class="pp-angles__copy" data-reveal>
+        <p class="pp-eyebrow">Every angle</p>
+        <h2 class="pp-h2">Turn it<br><em>in your hands.</em></h2>
+        <p class="pp-muted">Drag the pack to turn it. Every detail of the real pouch, front to back.</p>
+        <div class="pp-angles__count"><b data-turn-num>01</b> / {{ product.images.size | prepend: '0' | slice: -2, 2 }}</div>
+      </div>
+      <div class="pp-turn" data-turn data-cursor="Drag">
+        {%- for image in product.images -%}
+          <img src="{{ image | image_url: width: 1400 }}" alt="{{ image.alt | default: product.title | escape }}" width="1400" height="1400"
+            class="pp-turn__frame{% if forloop.first %} is-on{% endif %}" data-frame loading="lazy">
+        {%- endfor -%}
+        <div class="pp-turn__hint"><span>←</span> Drag to turn <span>→</span></div>
+      </div>
+    </div>
+    <div class="pp-wrap pp-thumbs">
+      {%- for image in product.images -%}
+        <button type="button" class="pp-thumb{% if forloop.first %} is-on{% endif %}" data-goto="{{ forloop.index0 }}" aria-label="Show view {{ forloop.index }}">
+          <img src="{{ image | image_url: width: 220 }}" alt="" width="220" height="220" loading="lazy">
+        </button>
+      {%- endfor -%}
+    </div>
+  </section>
+  {%- endif -%}
+
+  {%- comment -%} 04 · RITUAL over the real chai photo {%- endcomment -%}
+  <section class="pp-ritual" data-pp-ritual>
+    <div class="pp-ritual__bg"><img src="{{ 'hero-banner.jpg' | asset_url }}" alt="" width="1376" height="768" loading="lazy" data-pp-ritual-img></div>
+    <div class="pp-wrap pp-ritual__inner">
+      <header class="pp-head" data-reveal>
+        <p class="pp-eyebrow">How to make</p>
+        <h2 class="pp-h2">Boil it<br><em>the desi way.</em></h2>
+      </header>
+      <ol class="pp-steps">
+        {%- if product.type == 'Jaggery Premix Tea' or h contains 'jaggery' -%}
+          <li data-reveal style="--d:.0s"><span>01</span><h3>Heat milk</h3><p>Heat milk in a pan, one cup per serving.</p></li>
+          <li data-reveal style="--d:.12s"><span>02</span><h3>Add premix</h3><p>Add 1–2 spoons of Paraamba tea premix, to taste.</p></li>
+          <li data-reveal style="--d:.24s"><span>03</span><h3>Boil</h3><p>Stir and boil for 3 to 5 minutes.</p></li>
+          <li data-reveal style="--d:.36s"><span>04</span><h3>Strain &amp; serve</h3><p>Strain into a kulhad or cup. Har sip mein desipan.</p></li>
+        {%- else -%}
+          {%- comment -%} Leaf teas: standard chai method. Confirm wording with client. {%- endcomment -%}
+          <li data-reveal style="--d:.0s"><span>01</span><h3>Heat</h3><p>Bring water and milk to a boil in a pan.</p></li>
+          <li data-reveal style="--d:.12s"><span>02</span><h3>Add tea</h3><p>Add 1 spoon of Paraamba tea per cup, with sugar to taste.</p></li>
+          <li data-reveal style="--d:.24s"><span>03</span><h3>Boil</h3><p>Boil for 3 to 5 minutes until rich and kadak.</p></li>
+          <li data-reveal style="--d:.36s"><span>04</span><h3>Strain &amp; serve</h3><p>Strain into a kulhad or cup and enjoy it hot.</p></li>
+        {%- endif -%}
+      </ol>
+    </div>
+  </section>
+
+  {%- comment -%} 05 · DETAILS {%- endcomment -%}
+  <section class="pp-details">
+    <div class="pp-wrap pp-details__grid">
+      <div data-reveal>
+        <p class="pp-eyebrow">About this blend</p>
+        <div class="pp-rte">{{ product.description }}</div>
+      </div>
+      <div class="pp-acc" data-reveal>
+        <details open>
+          <summary>Pack sizes &amp; price</summary>
+          <ul class="pp-sizes">
+            {%- for v in product.variants -%}<li><span>{{ v.title }}</span><b>{{ v.price | money_without_trailing_zeros }}</b></li>{%- endfor -%}
+          </ul>
+        </details>
+        <details>
+          <summary>Ingredients &amp; purity</summary>
+          <p>Natural Indian ingredients, authentic spices, no artificial preservatives. Manufactured by {{ settings.parent_company | default: 'MKG Overseas LLP' }}.</p>
+        </details>
+        <details>
+          <summary>Storage &amp; shelf life</summary>
+          <p>Store in a cool, dry place away from sunlight. Reseal the pouch after every use to lock in the aroma.</p>
+        </details>
+        <details>
+          <summary>Shipping &amp; bulk orders</summary>
+          <p>Ships across India, also on Amazon. For bulk or franchise orders, WhatsApp {{ settings.whatsapp_number | default: '+91 8120053456' }}.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 06 · YOU MAY ALSO LIKE — same type first, then the rest; drag / swipe rail {%- endcomment -%}
+  <section class="pp-related" data-rail-section>
+    <div class="pp-wrap">
+      <header class="pp-head pp-head--row" data-reveal>
+        <div>
+          <p class="pp-eyebrow">Explore more</p>
+          <h2 class="pp-h2">You may <em>also like.</em></h2>
         </div>
-      </div>
-
-      <!-- Ingredients & Storage Accordion -->
-      <div style="display:grid;gap:10px;">
-        <details style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 18px;">
-          <summary style="font-weight:600;cursor:pointer;">Ingredients &amp; Purity</summary>
-          <p style="margin:10px 0 0;font-size:14px;color:var(--text-muted);">
-            Crafted with natural Indian ingredients, authentic spices, and zero artificial preservatives. Manufactured by MKG Overseas LLP.
-          </p>
-        </details>
-        <details style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 18px;">
-          <summary style="font-weight:600;cursor:pointer;">Storage &amp; Shelf Life</summary>
-          <p style="margin:10px 0 0;font-size:14px;color:var(--text-muted);">
-            Store in a cool, dry place away from direct sunlight. Reseal the pouch tightly after every use to lock in aroma.
-          </p>
-        </details>
+        <div class="rail-nav">
+          <button type="button" class="rail-btn" data-rail-prev aria-label="Previous"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+          <button type="button" class="rail-btn" data-rail-next aria-label="Next"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+          <a href="{{ routes.all_products_collection_url }}" class="pp-btn pp-btn--ghost">All teas</a>
+        </div>
+      </header>
+    </div>
+    <div class="rail" data-rail>
+      <div class="rail__track">
+        {%- assign shown = 0 -%}
+        {%- assign used = '' -%}
+        {%- for item in collections.all.products -%}
+          {%- if item.id != product.id and item.type == product.type and shown < 8 -%}
+            {%- assign shown = shown | plus: 1 -%}
+            {%- assign used = used | append: '|' | append: item.id | append: '|' -%}
+            {%- render 'product-card', product: item, index: shown, reveal: false, class: 'rail__item' -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- for item in collections.all.products -%}
+          {%- assign key = '|' | append: item.id | append: '|' -%}
+          {%- if item.id != product.id and shown < 8 -%}
+            {%- unless used contains key -%}
+              {%- assign shown = shown | plus: 1 -%}
+              {%- render 'product-card', product: item, index: shown, reveal: false, class: 'rail__item' -%}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
       </div>
     </div>
+    <div class="pp-wrap"><div class="rail__bar" aria-hidden="true"><span data-rail-progress></span></div></div>
+  </section>
+
+  {%- comment -%} sticky buy bar {%- endcomment -%}
+  <div class="pp-bar" data-pp-bar aria-hidden="true">
+    <div class="pp-bar__thumb">
+      {%- if cut != '' -%}<img src="{{ cut }}" alt="" width="60" height="80">{%- elsif product.featured_image -%}<img src="{{ product.featured_image | image_url: width: 160 }}" alt="" width="80" height="80">{%- endif -%}
+    </div>
+    <div class="pp-bar__name"><b>{{ short }}</b><span data-pp-bar-variant>{% unless product.has_only_default_variant %}{{ current.title }} · {% endunless %}<span data-pp-bar-price>{{ current.price | money_without_trailing_zeros }}</span></span></div>
+    <button type="button" class="pp-btn pp-btn--solid" data-pp-bar-add {% unless product.available %}disabled{% endunless %}>{{ 'products.product.add_to_cart' | t }}</button>
   </div>
-</section>
+</div>
 
-<!-- You May Also Like -->
-<section class="section-pad" style="background:var(--surface);">
-  <div class="container">
-    <div class="section-header">
-      <div>
-        <span class="eyebrow">Explore More</span>
-        <h2 style="margin-bottom:0;">You May Also Like</h2>
-      </div>
-    </div>
-    <div class="product-grid">
-      {% assign shown = 0 %}
-      {% for item in collections.all.products %}
-        {% if item.id != product.id and shown < 4 %}
-          {% render 'product-card', product: item %}
-          {% assign shown = shown | plus: 1 %}
-        {% endif %}
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const pills = document.querySelectorAll('.pack-pill');
-    const variantInput = document.getElementById('ProductVariantId');
-    const priceEl = document.getElementById('ProductPrice');
-    pills.forEach(pill => {
-      pill.addEventListener('click', () => {
-        pills.forEach(p => {
-          p.style.background = '#fff';
-          p.style.color = 'var(--primary)';
-          p.style.borderColor = 'var(--border)';
-        });
-        pill.style.background = 'var(--primary)';
-        pill.style.color = '#fff';
-        pill.style.borderColor = 'var(--primary)';
-        if (variantInput) variantInput.value = pill.dataset.variantId;
-        if (priceEl) priceEl.textContent = pill.dataset.variantPrice;
-      });
-    });
-
-    const qtyInput = document.getElementById('ProductQty');
-    const minus = document.getElementById('QtyMinus');
-    const plus = document.getElementById('QtyPlus');
-    if (minus && qtyInput) minus.addEventListener('click', () => {
-      qtyInput.value = Math.max(1, parseInt(qtyInput.value || 1, 10) - 1);
-    });
-    if (plus && qtyInput) plus.addEventListener('click', () => {
-      qtyInput.value = parseInt(qtyInput.value || 1, 10) + 1;
-    });
-  });
-</script>
+{{ 'paraamba-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'paraamba-product.js' | asset_url }}" type="module" defer></script>
+<script src="{{ 'paraamba-pages.js' | asset_url }}" defer></script>
 
 {% schema %}
 {

@@ -1,0 +1,36 @@
+{%- comment -%}
+  Ingredient card used on the product page.
+  render 'paraamba-ingredient', key: 'gud', index: 1
+{%- endcomment -%}
+{%- case key -%}
+  {%- when 'gud' -%}
+    {%- assign t = 'Gud' -%}{%- assign hi = 'गुड़' -%}{%- assign m = 'Natural jaggery' -%}
+    {%- assign d = 'Unrefined, sun-gold sweetness rich in iron and minerals — no refined white sugar.' -%}
+  {%- when 'elaichi' -%}
+    {%- assign t = 'Elaichi' -%}{%- assign hi = 'इलायची' -%}{%- assign m = 'Green cardamom' -%}
+    {%- assign d = 'Whole green pods for that unmistakable aroma before the first sip.' -%}
+  {%- when 'adrak' -%}
+    {%- assign t = 'Adrak' -%}{%- assign hi = 'अदरक' -%}{%- assign m = 'Fresh ginger' -%}
+    {%- assign d = 'Real ginger for warmth and bite — the monsoon chai every home knows.' -%}
+  {%- when 'coffee' -%}
+    {%- assign t = 'Coffee' -%}{%- assign hi = 'कॉफ़ी' -%}{%- assign m = 'Roasted coffee' -%}
+    {%- assign d = 'Rich roasted coffee blended into the premix for a gentle energy lift in every cup.' -%}
+  {%- else -%}
+    {%- assign t = 'Patti' -%}{%- assign hi = 'पत्ती' -%}{%- assign m = 'Garden-fresh leaf' -%}
+    {%- assign d = 'Bold Assam-style leaf and kadak CTC from trusted gardens.' -%}
+{%- endcase -%}
+<article class="pp-ing" data-reveal style="--d: {{ index | times: 0.12 }}s">
+  <div class="pp-ing__media">
+    {%- comment -%} Coffee has no photo yet: add assets/float-coffee.webp, then add 'coffee' to this list {%- endcomment -%}
+    {%- assign float_assets = 'gud,elaichi,adrak,patti' | split: ',' -%}
+    {%- if float_assets contains key -%}
+      <img class="pp-ing__float" src="{{ 'float-' | append: key | append: '.webp' | asset_url }}" alt="{{ t }}" width="700" height="460" loading="lazy">
+    {%- else -%}
+      <span class="pp-ing__word" aria-hidden="true">{{ hi }}</span>
+    {%- endif -%}
+  </div>
+  <p class="pp-ing__num">0{{ index }}</p>
+  <h3 class="pp-ing__title" data-scramble data-en="{{ t }}" data-hi="{{ hi }}">{{ t }}</h3>
+  <p class="pp-ing__hindi"><span>{{ hi }}</span> · {{ m }}</p>
+  <p class="pp-ing__text">{{ d }}</p>
+</article>
