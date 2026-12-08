@@ -74,6 +74,12 @@
         "label": "Brand Logo"
       },
       {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon",
+        "info": "Square image, at least 96 × 96 px. Leave empty to use the built-in Paraamba mark."
+      },
+      {
         "type": "text",
         "id": "instagram_url",
         "label": "Instagram URL",
