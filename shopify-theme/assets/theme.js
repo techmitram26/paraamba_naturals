@@ -69,9 +69,11 @@
     const items = document.getElementById('CartDrawerItems');
     const sub = document.getElementById('CartDrawerSubtotal');
     if (sub) sub.textContent = P.formatMoney(cart.total_price);
+    const foot = document.querySelector('[data-cart-foot]');
+    if (foot) foot.hidden = !cart.item_count;
     if (!items) return;
     if (!cart.item_count) {
-      items.innerHTML = '<p class="cart-empty">Your chai cart is empty.</p>';
+      items.innerHTML = '<p class="cart-empty">Your chai cart is empty.</p><a href="/collections/all" class="btn btn-primary btn-wide">Explore Teas</a>';
       return;
     }
     items.innerHTML = cart.items.map((item) => `

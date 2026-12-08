@@ -78,7 +78,10 @@
     });
 
     // toolbar gets a solid background once it sticks
-    if (bar) new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', e.intersectionRatio < 1), { threshold: 1, rootMargin: '-1px 0px 0px 0px' }).observe(bar);
+    if (bar) {
+      const stuck = () => bar.classList.toggle('is-stuck', bar.getBoundingClientRect().top <= (parseFloat(getComputedStyle(bar).top) || 0) + 1);
+      addEventListener('scroll', stuck, { passive: true }); stuck();
+    }
   };
 
   // ---------- rail: drag / swipe, arrows, progress ----------
@@ -105,12 +108,12 @@
     rail.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' || e.target.closest('button, form')) return;
       down = true; moved = false; sx = e.clientX; sl = rail.scrollLeft;
-      rail.classList.add('is-dragging');
     });
     addEventListener('pointermove', (e) => {
       if (!down) return;
       const dx = e.clientX - sx;
-      if (Math.abs(dx) > 4) moved = true;
+      if (!moved && Math.abs(dx) > 4) { moved = true; rail.classList.add('is-dragging'); }
+      if (!moved) return;
       rail.scrollLeft = sl - dx;
     });
     addEventListener('pointerup', () => { if (!down) return; down = false; rail.classList.remove('is-dragging'); });

@@ -14,13 +14,6 @@
     </a>
 
     <div class="header-actions">
-      <nav class="header-quick" aria-label="Quick links">
-        {%- for link in linklists[section.settings.menu].links limit: 3 -%}
-          <a href="{{ link.url }}">{{ link.title }}</a>
-        {%- else -%}
-          <a href="{{ routes.all_products_collection_url }}">Shop</a>
-        {%- endfor -%}
-      </nav>
       <button type="button" class="pill-btn cart-trigger" data-cart-open aria-label="{{ 'general.cart' | t }}">
         <span>{{ 'general.cart' | t }}</span>
         <span class="cart-badge" data-cart-count>{{ cart.item_count }}</span>

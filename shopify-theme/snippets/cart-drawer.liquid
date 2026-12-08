@@ -9,6 +9,7 @@
     <div id="CartDrawerItems" class="cart-drawer__items">
       {% if cart.item_count == 0 %}
         <p class="cart-empty">{{ 'general.empty_cart' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn-primary btn-wide">{{ 'general.continue_shopping' | t }}</a>
       {% else %}
         {% for item in cart.items %}
           <div class="cart-item" data-cart-row>
@@ -39,7 +40,7 @@
       {% endif %}
     </div>
 
-    <div class="cart-drawer__foot">
+    <div class="cart-drawer__foot" data-cart-foot{% if cart.item_count == 0 %} hidden{% endif %}>
       <div class="cart-drawer__total">
         <span>{{ 'general.subtotal' | t }}</span>
         <span id="CartDrawerSubtotal">{{ cart.total_price | money }}</span>
