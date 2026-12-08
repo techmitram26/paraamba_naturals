@@ -57,7 +57,7 @@ function pose(d, mobile) {
 // Real ingredient cutouts that float around each pack (what's inside the blend)
 function ingredientsFor(handle = '') {
   const h = handle.toLowerCase();
-  if (h.includes('coffee')) return ['gud', 'patti'];
+  if (h.includes('coffee')) return ['gud', 'coffee'];
   if (h.includes('ginger') || h.includes('adrak')) return h.includes('jaggery') ? ['gud', 'adrak'] : ['adrak', 'patti'];
   if (h.includes('masala')) return ['elaichi', 'adrak'];
   if (h.includes('cardamom') || h.includes('elaichi')) return h.includes('jaggery') ? ['gud', 'elaichi'] : ['patti', 'elaichi'];
@@ -69,6 +69,7 @@ const SLOTS = {
   elaichi: { x: 17, y: -25, r: 14, s: 0.9, front: false },
   adrak: { x: 18, y: 23, r: 8, s: 1, front: true },
   patti: { x: -18, y: -20, r: -6, s: 0.95, front: false },
+  coffee: { x: -18, y: -20, r: -6, s: 0.95, front: false },
 };
 
 let lenis = null;

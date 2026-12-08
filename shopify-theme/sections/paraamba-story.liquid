@@ -31,7 +31,7 @@
   assign visit_blocks = section.blocks | where: 'type', 'visit_card'
   assign product_count = story_products.size | at_most: max
   assign shipped_cutouts = 'jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
-  assign shipped_ingredients = 'gud,elaichi,adrak,patti' | split: ','
+  assign shipped_ingredients = 'gud,elaichi,adrak,patti,coffee' | split: ','
 -%}
 
 {{ 'paraamba-story.css' | asset_url | stylesheet_tag }}

@@ -21,8 +21,7 @@
 {%- endcase -%}
 <article class="pp-ing" data-reveal style="--d: {{ index | times: 0.12 }}s">
   <div class="pp-ing__media">
-    {%- comment -%} Coffee has no photo yet: add assets/float-coffee.webp, then add 'coffee' to this list {%- endcomment -%}
-    {%- assign float_assets = 'gud,elaichi,adrak,patti' | split: ',' -%}
+    {%- assign float_assets = 'gud,elaichi,adrak,patti,coffee' | split: ',' -%}
     {%- if float_assets contains key -%}
       <img class="pp-ing__float" src="{{ 'float-' | append: key | append: '.webp' | asset_url }}" alt="{{ t }}" width="700" height="460" loading="lazy">
     {%- else -%}

@@ -86,7 +86,7 @@
       </svg>
     </div>
     <div class="pp-hero__stage" data-pp-stage>
-      {%- assign float_assets = 'gud,elaichi,adrak,patti' | split: ',' -%}
+      {%- assign float_assets = 'gud,elaichi,adrak,patti,coffee' | split: ',' -%}
       {%- for k in inside_list -%}
         {%- unless float_assets contains k -%}{%- continue -%}{%- endunless -%}
         <img class="pp-float pp-float--{{ forloop.index }}" data-pp-float src="{{ 'float-' | append: k | append: '.webp' | asset_url }}" alt="" width="700" height="460">

@@ -30,7 +30,7 @@
     endcase
   endif
 
-  assign shipped_cutouts = 'jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
+  assign shipped_cutouts = 'jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
   assign cut = ''
   assign cutout_file = product.metafields.paraamba.cutout.value
   if cutout_file
@@ -43,7 +43,9 @@
     assign floater = 'adrak'
   elsif h contains 'cardamom' or h contains 'elaichi' or h contains 'masala'
     assign floater = 'elaichi'
-  elsif h contains 'coffee' or h contains 'jaggery'
+  elsif h contains 'coffee'
+    assign floater = 'coffee'
+  elsif h contains 'jaggery'
     assign floater = 'gud'
   else
     assign floater = 'patti'
