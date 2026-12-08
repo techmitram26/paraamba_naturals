@@ -1,27 +1,120 @@
 {
   "sections": {
-    "hero": {
-      "type": "hero-jaggery",
+    "story": {
+      "type": "paraamba-story",
+      "blocks": {
+        "ing-gud": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Gud",
+            "hindi": "गुड़",
+            "meaning": "Natural jaggery",
+            "text": "Unrefined, sun-gold sweetness rich in iron and minerals. It replaces white sugar entirely — the way chai was sweetened before factories.",
+            "focus_x": 35,
+            "focus_y": 76,
+            "zoom": 260
+          }
+        },
+        "ing-elaichi": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Elaichi",
+            "hindi": "इलायची",
+            "meaning": "Green cardamom",
+            "text": "Whole green pods, crushed for that unmistakable aroma that fills the kitchen before the first sip.",
+            "focus_x": 46,
+            "focus_y": 86,
+            "zoom": 300
+          }
+        },
+        "ing-adrak": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Adrak",
+            "hindi": "अदरक",
+            "meaning": "Fresh ginger",
+            "text": "Real ginger for warmth and bite — the monsoon chai every Indian home knows by heart.",
+            "focus_x": 72,
+            "focus_y": 74,
+            "zoom": 260
+          }
+        },
+        "ing-patti": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Patti",
+            "hindi": "पत्ती",
+            "meaning": "Garden-fresh leaf",
+            "text": "Bold Assam-style leaf and kadak CTC from trusted gardens — balanced strength for every household.",
+            "focus_x": 66,
+            "focus_y": 88,
+            "zoom": 280
+          }
+        },
+        "ing-kulhad": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Kulhad",
+            "hindi": "कुल्हड़",
+            "meaning": "Served the desi way",
+            "text": "Everything comes together in clay — earthy, steaming, and ready in minutes.",
+            "focus_x": 52,
+            "focus_y": 48,
+            "zoom": 200
+          }
+        },
+        "visit-1": {
+          "type": "visit_card",
+          "settings": {
+            "title": "Chayco cafés",
+            "text": "Find an outlet near you",
+            "url": "https://www.instagram.com/paraambachayco",
+            "asset": "chayco-cafe.webp"
+          }
+        },
+        "visit-2": {
+          "type": "visit_card",
+          "settings": {
+            "title": "Franchise",
+            "text": "Bring Paraamba to your city",
+            "url": "/pages/contact",
+            "asset": "chayco-kiosk.webp",
+            "contain": true
+          }
+        },
+        "visit-3": {
+          "type": "visit_card",
+          "settings": {
+            "title": "@paraambanaturals",
+            "text": "Reels, recipes & rituals",
+            "url": "https://www.instagram.com/paraambanaturals",
+            "icon": "instagram"
+          }
+        },
+        "visit-4": {
+          "type": "visit_card",
+          "settings": {
+            "title": "Also on Amazon",
+            "text": "Prime delivery across India",
+            "url": "https://amzn.in/d/hUJxnGY",
+            "icon": "amazon"
+          }
+        }
+      },
+      "block_order": [
+        "ing-gud",
+        "ing-elaichi",
+        "ing-adrak",
+        "ing-patti",
+        "ing-kulhad",
+        "visit-1",
+        "visit-2",
+        "visit-3",
+        "visit-4"
+      ],
       "settings": {
-        "eyebrow": "Pure • Natural • Healthy",
-        "heading": "Gud Ki Chai — Har Sip Mein Desipan",
-        "subtitle": "Authentic Indian Jaggery Tea premixes & garden-fresh chai blends crafted by Paraamba Naturals (MKG Overseas LLP). Rich, soulful, and ready in 2 minutes.",
-        "primary_label": "Shop Jaggery Tea",
-        "primary_link": "/collections/all",
-        "secondary_label": "Watch Reels",
-        "secondary_link": "#instagram-reels"
-      }
-    },
-    "ritual": {
-      "type": "ritual-strip",
-      "settings": {}
-    },
-    "featured": {
-      "type": "featured-collection",
-      "settings": {
-        "eyebrow": "Signature Blends",
-        "heading": "Our Craft Chai Collection",
-        "products_to_show": 8
+        "max_products": 8,
+        "product_order": "jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,classic-tea,black-gold-elaichi-tea,super-gold-kadak-chai"
       }
     },
     "reels": {
@@ -31,7 +124,7 @@
           "type": "reel",
           "settings": {
             "label": "Adrak Gud Ki Chai",
-            "caption": "2-minute ready, no refined sugar",
+            "caption": "Easy to make, no refined sugar",
             "post_url": "https://www.instagram.com/paraambanaturals/p/DYyXqyzzOoe/"
           }
         },
@@ -60,23 +153,19 @@
           }
         }
       },
-      "block_order": ["reel-1", "reel-2", "reel-3", "reel-4"],
+      "block_order": [
+        "reel-1",
+        "reel-2",
+        "reel-3",
+        "reel-4"
+      ],
       "settings": {
         "heading": "From Our Instagram Kitchen & Stories"
-      }
-    },
-    "story": {
-      "type": "brand-story",
-      "settings": {
-        "heading": "Purani Parampara, Naye Andaaz Mein"
       }
     }
   },
   "order": [
-    "hero",
-    "ritual",
-    "featured",
-    "reels",
-    "story"
+    "story",
+    "reels"
   ]
 }

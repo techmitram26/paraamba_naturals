@@ -3,9 +3,9 @@
     <h1>{{ 'general.cart' | t }}</h1>
     {% if cart.item_count == 0 %}
       <p style="color:var(--text-muted);">{{ 'general.empty_cart' | t }}</p>
-      <a href="/collections/all" class="btn btn-primary">{{ 'general.continue_shopping' | t }}</a>
+      <a href="{{ routes.all_products_collection_url }}" class="btn btn-primary">{{ 'general.continue_shopping' | t }}</a>
     {% else %}
-      <form action="/cart" method="post">
+      <form action="{{ routes.cart_url }}" method="post">
         {% for item in cart.items %}
           <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--border);">
             <div>

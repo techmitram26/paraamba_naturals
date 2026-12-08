@@ -1,19 +1,19 @@
-<div id="CartDrawer" class="cart-drawer" aria-hidden="true">
+<div id="CartDrawer" class="cart-drawer" aria-hidden="true" data-lenis-prevent>
   <div class="cart-drawer__backdrop" data-cart-close></div>
-  <div class="cart-drawer__panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);">
-      <h3 style="margin:0;">{{ 'general.cart' | t }}</h3>
-      <button type="button" data-cart-close aria-label="Close cart" style="background:none;border:none;font-size:24px;line-height:1;cursor:pointer;color:var(--primary);">&times;</button>
+  <div class="cart-drawer__panel" role="dialog" aria-modal="true" aria-label="{{ 'general.cart' | t }}">
+    <div class="cart-drawer__head">
+      <h3>{{ 'general.cart' | t }}</h3>
+      <button type="button" class="cart-drawer__close" data-cart-close aria-label="Close cart"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
     </div>
 
-    <div id="CartDrawerItems" style="flex:1;overflow-y:auto;padding-right:2px;">
+    <div id="CartDrawerItems" class="cart-drawer__items">
       {% if cart.item_count == 0 %}
-        <p style="color:var(--text-muted);">{{ 'general.empty_cart' | t }}</p>
+        <p class="cart-empty">{{ 'general.empty_cart' | t }}</p>
       {% else %}
         {% for item in cart.items %}
           <div class="cart-item" data-cart-row>
             {% if item.image %}
-              <img class="cart-item__img" src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}">
+              <img class="cart-item__img" src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="72" height="72">
             {% endif %}
             <div class="cart-item__body">
               <div class="cart-item__top">
@@ -23,9 +23,7 @@
                     <div class="cart-item__variant">{{ item.variant.title }}</div>
                   {% endif %}
                 </div>
-                <button type="button" class="cart-remove-btn" data-cart-qty data-key="{{ item.key }}" data-qty="0" aria-label="Remove {{ item.product.title | escape }}" title="Remove">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-                </button>
+                <button type="button" class="cart-remove-btn" data-cart-qty data-key="{{ item.key }}" data-qty="0" aria-label="Remove {{ item.product.title | escape }}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
               </div>
               <div class="cart-item__bottom">
                 <div class="cart-qty-pill">
@@ -41,12 +39,13 @@
       {% endif %}
     </div>
 
-    <div style="border-top:1px solid var(--border);padding-top:18px;margin-top:12px;">
-      <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:16px;">
+    <div class="cart-drawer__foot">
+      <div class="cart-drawer__total">
         <span>{{ 'general.subtotal' | t }}</span>
         <span id="CartDrawerSubtotal">{{ cart.total_price | money }}</span>
       </div>
-      <a href="/checkout" class="btn btn-primary" style="width:100%;">{{ 'general.checkout' | t }}</a>
+      <a href="/checkout" class="btn btn-primary btn-wide">{{ 'general.checkout' | t }}</a>
+      <p class="cart-drawer__note">Taxes &amp; shipping calculated at checkout</p>
     </div>
   </div>
 </div>

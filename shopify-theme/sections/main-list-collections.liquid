@@ -1,0 +1,65 @@
+{%- comment -%}
+  /collections — every collection as a big arch tile, using the first product's real pack.
+{%- endcomment -%}
+{{ 'paraamba-pages.css' | asset_url | stylesheet_tag }}
+
+<div class="pl" data-pl>
+  <section class="pc-hero pc-hero--short">
+    <p class="pc-hero__word" aria-hidden="true" data-par="-0.25">{{ section.settings.big_word }}</p>
+    <div class="pl-wrap pc-hero__inner">
+      <p class="pl-eyebrow" data-reveal>{{ section.settings.eyebrow }}</p>
+      <h1 class="pc-hero__title" data-split>{{ section.settings.heading }}</h1>
+    </div>
+  </section>
+
+  <section class="pc-grid-wrap">
+    <div class="pl-wrap">
+      <div class="lc-grid">
+        {%- for c in collections -%}
+          {%- liquid
+            assign first = c.products.first
+            assign cut = ''
+            assign shipped = 'jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
+            assign cutout_file = first.metafields.paraamba.cutout.value
+            if cutout_file
+              assign cut = cutout_file | image_url: width: 700
+            elsif shipped contains first.handle
+              assign cut = 'pack-' | append: first.handle | append: '.webp' | asset_url
+            endif
+            assign tone = forloop.index0 | modulo: 4
+          -%}
+          <a class="lc-tile lc-tile--{{ tone }}" href="{{ c.url }}" data-reveal style="--d: {{ forloop.index0 | modulo: 3 | times: 0.1 }}s">
+            <span class="lc-tile__media">
+              <span class="lc-tile__arch" aria-hidden="true"></span>
+              {%- if c.image -%}
+                <img class="lc-tile__img" src="{{ c.image | image_url: width: 900 }}" alt="{{ c.title | escape }}" loading="lazy" width="900" height="900">
+              {%- elsif cut != '' -%}
+                <img class="lc-tile__pack" src="{{ cut }}" alt="" loading="lazy" width="560" height="760">
+              {%- elsif first.featured_image -%}
+                <img class="lc-tile__img" src="{{ first.featured_image | image_url: width: 900 }}" alt="" loading="lazy" width="900" height="900">
+              {%- endif -%}
+            </span>
+            <span class="lc-tile__body">
+              <span class="lc-tile__count">{{ c.products_count }} {% if c.products_count == 1 %}blend{% else %}blends{% endif %}</span>
+              <span class="lc-tile__title">{{ c.title }}</span>
+              <span class="lc-tile__go" aria-hidden="true">→</span>
+            </span>
+          </a>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="{{ 'paraamba-pages.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by collection" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Find your chai." },
+    { "type": "text", "id": "big_word", "label": "Big outline word", "default": "Chai" }
+  ]
+}
+{% endschema %}

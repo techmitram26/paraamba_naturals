@@ -1,25 +1,139 @@
-<section class="section-pad">
-  <div class="container">
-    <div class="section-header">
-      <div>
-        <span class="eyebrow">Collection</span>
-        <h1 style="margin-bottom:0;">{{ collection.title }}</h1>
+{%- comment -%}
+  Premium catalogue — used by /collections/all and every collection you create.
+  JS/CSS: assets/paraamba-pages.{js,css} (hand-written, no build step).
+{%- endcomment -%}
+{{ 'paraamba-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  if collection.handle == 'all' or collection.handle == blank
+    assign heading = section.settings.all_heading
+  else
+    assign heading = collection.title
+  endif
+  assign big_word = section.settings.big_word | default: collection.title
+  assign total = collection.products_count | default: collection.products.size
+-%}
+
+<div class="pl" data-pl>
+  {%- comment -%} 01 · hero {%- endcomment -%}
+  <section class="pc-hero">
+    <p class="pc-hero__word" aria-hidden="true" data-par="-0.25">{{ big_word }}</p>
+    <img class="pc-hero__float pc-hero__float--1" src="{{ 'float-gud.webp' | asset_url }}" alt="" width="300" height="300" data-par="0.35" aria-hidden="true">
+    <img class="pc-hero__float pc-hero__float--2" src="{{ 'float-elaichi.webp' | asset_url }}" alt="" width="300" height="300" data-par="0.55" aria-hidden="true">
+    <img class="pc-hero__float pc-hero__float--3" src="{{ 'float-patti.webp' | asset_url }}" alt="" width="300" height="300" data-par="0.2" aria-hidden="true">
+    <img class="pc-hero__float pc-hero__float--4" src="{{ 'float-adrak.webp' | asset_url }}" alt="" width="300" height="300" data-par="0.45" aria-hidden="true">
+    <div class="pl-wrap pc-hero__inner">
+      <p class="pl-eyebrow" data-reveal>{{ section.settings.eyebrow }} · <span>{{ total }} {% if total == 1 %}blend{% else %}blends{% endif %}</span></p>
+      <h1 class="pc-hero__title" data-split>{{ heading }}</h1>
+      <div class="pc-hero__lead" data-reveal style="--d:.3s">
+        {%- if collection.description != blank -%}{{ collection.description }}{%- else -%}<p>{{ section.settings.lead }}</p>{%- endif -%}
+      </div>
+    </div>
+  </section>
+
+  {%- paginate collection.products by section.settings.per_page -%}
+    {%- assign types = collection.products | map: 'type' | uniq -%}
+    <div class="pc-shop">
+
+    {%- comment -%} 02 · toolbar (filter by type + sort, client-side) {%- endcomment -%}
+    <div class="pc-bar" data-pc-bar>
+      <div class="pl-wrap pc-bar__inner">
+        <div class="pc-filters" role="tablist" aria-label="Filter by type">
+          <button type="button" class="pc-filter is-active" data-filter="all" role="tab" aria-selected="true">All <sup>{{ collection.products.size }}</sup></button>
+          {%- for t in types -%}
+            {%- if t != blank -%}
+              {%- assign n = 0 -%}
+              {%- for p in collection.products -%}{%- if p.type == t -%}{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor -%}
+              <button type="button" class="pc-filter" data-filter="{{ t | handleize }}" role="tab" aria-selected="false">{{ t }} <sup>{{ n }}</sup></button>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        <label class="pc-sort">
+          <span>Sort</span>
+          <select data-sort>
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+          </select>
+        </label>
       </div>
     </div>
 
-    <div class="product-grid">
-      {% for product in collection.products %}
-        {% render 'product-card', product: product %}
-      {% else %}
-        <p style="color:var(--text-muted);">No products in this collection yet.</p>
-      {% endfor %}
+    {%- comment -%} 03 · grid {%- endcomment -%}
+    <section class="pc-grid-wrap">
+      <div class="pl-wrap">
+        <div class="pc-grid" data-pc-grid>
+          {%- for product in collection.products -%}
+            {%- render 'product-card', product: product, index: forloop.index -%}
+          {%- else -%}
+            <p class="pc-empty">No products in this collection yet.</p>
+          {%- endfor -%}
+        </div>
+        <p class="pc-none" data-pc-none hidden>Nothing here yet — try another filter.</p>
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="pc-pages" aria-label="Pagination">
+            {%- if paginate.previous -%}<a class="pc-page pc-page--arrow" href="{{ paginate.previous.url }}" aria-label="Previous page">←</a>{%- endif -%}
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}<a class="pc-page" href="{{ part.url }}">{{ part.title }}</a>{%- else -%}<span class="pc-page{% if part.title == paginate.current_page %} is-current{% endif %}">{{ part.title }}</span>{%- endif -%}
+            {%- endfor -%}
+            {%- if paginate.next -%}<a class="pc-page pc-page--arrow" href="{{ paginate.next.url }}" aria-label="Next page">→</a>{%- endif -%}
+          </nav>
+        {%- endif -%}
+      </div>
+    </section>
     </div>
-  </div>
-</section>
+  {%- endpaginate -%}
+
+  {%- comment -%} 04 · ritual strip {%- endcomment -%}
+  <section class="pc-ritual">
+    <div class="pl-wrap">
+      <ol class="pc-ritual__list">
+        <li data-reveal><span>01</span><b>Heat</b> milk</li>
+        <li data-reveal style="--d:.1s"><span>02</span><b>Add</b> 1–2 spoons</li>
+        <li data-reveal style="--d:.2s"><span>03</span><b>Boil</b> 3–5 min</li>
+        <li data-reveal style="--d:.3s"><span>04</span><b>Strain</b> &amp; serve</li>
+      </ol>
+    </div>
+  </section>
+
+  {%- comment -%} 05 · bulk / franchise CTA {%- endcomment -%}
+  <section class="pc-cta">
+    <div class="pc-cta__bg" aria-hidden="true">
+      {%- if section.settings.cta_image != blank -%}
+        <img src="{{ section.settings.cta_image | image_url: width: 2000 }}" alt="" loading="lazy" width="2000" height="1116" data-par="0.12">
+      {%- else -%}
+        <img src="{{ 'hero-banner.jpg' | asset_url }}" alt="" loading="lazy" width="2000" height="1116" data-par="0.12">
+      {%- endif -%}
+    </div>
+    <div class="pl-wrap pc-cta__inner">
+      <p class="pl-eyebrow" data-reveal>{{ section.settings.cta_eyebrow }}</p>
+      <h2 class="pl-h2" data-reveal style="--d:.1s">{{ section.settings.cta_heading }}</h2>
+      <div class="pc-cta__btns" data-reveal style="--d:.2s">
+        <a class="pl-btn pl-btn--gold" href="{{ section.settings.cta_link | default: '/pages/contact' }}">{{ section.settings.cta_label }}</a>
+        <a class="pl-btn pl-btn--line" href="https://wa.me/{{ settings.whatsapp_number | default: '+91 8120053456' | remove: '+' | remove: ' ' }}" target="_blank" rel="noopener">WhatsApp us</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="{{ 'paraamba-pages.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
-  "name": "Collection Main",
-  "settings": []
+  "name": "Collection",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The collection" },
+    { "type": "text", "id": "all_heading", "label": "Heading on 'All products'", "default": "Every chai we make." },
+    { "type": "text", "id": "big_word", "label": "Big outline word (empty = collection title)", "default": "Chai" },
+    { "type": "textarea", "id": "lead", "label": "Intro (used when the collection has no description)", "default": "Jaggery teas, kadak blends and two-minute premixes — real gud, real spices, zero refined sugar." },
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "header", "content": "Closing banner" },
+    { "type": "image_picker", "id": "cta_image", "label": "Background image" },
+    { "type": "text", "id": "cta_eyebrow", "label": "Eyebrow", "default": "Bulk · cafés · franchise" },
+    { "type": "text", "id": "cta_heading", "label": "Heading", "default": "Pouring chai for a crowd?" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Talk to us" },
+    { "type": "url", "id": "cta_link", "label": "Button link" }
+  ]
 }
 {% endschema %}

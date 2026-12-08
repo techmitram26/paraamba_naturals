@@ -1,38 +1,112 @@
-<article class="product-card">
-  <a href="{{ product.url }}" class="product-card__media">
-    {% if product.featured_image %}
-      <img
-        src="{{ product.featured_image | image_url: width: 800 }}"
-        alt="{{ product.featured_image.alt | default: product.title | escape }}"
-        loading="lazy"
-      >
-    {% else %}
-      {{ 'product-1' | placeholder_svg_tag }}
-    {% endif %}
-    {% if product.tags contains 'No Refined Sugar' %}
-      <span class="product-card__tag">No Refined Sugar</span>
-    {% elsif product.tags contains 'Bestseller' %}
-      <span class="product-card__tag">Bestseller</span>
-    {% endif %}
+{%- comment -%}
+  Premium product card — real pack cut-out on a coloured arch, a real ingredient floats in on hover.
+  Usage: {% render 'product-card', product: product, index: forloop.index %}
+  Optional: reveal: false (skip the scroll reveal), class: 'extra-class'
+{%- endcomment -%}
+{%- liquid
+  assign h = product.handle
+
+  assign band = product.metafields.paraamba.pack.value.band
+  if band == blank
+    case h
+      when 'jaggery-tea-cardamom'
+        assign band = '#1F4A2E'
+      when 'jaggery-tea-ginger'
+        assign band = '#5E5213'
+      when 'jaggery-tea-coffee'
+        assign band = '#4A2C1C'
+      when 'black-gold-elaichi-tea'
+        assign band = '#5B2A6E'
+      when 'classic-tea'
+        assign band = '#15181C'
+      when 'super-gold-kadak-chai'
+        assign band = '#5A0F1C'
+      when 'sugar-tea-readymix-ginger'
+        assign band = '#C67C2E'
+      when 'sugar-tea-readymix-masala'
+        assign band = '#A3341F'
+      else
+        assign band = '#1F4A2E'
+    endcase
+  endif
+
+  assign shipped_cutouts = 'jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
+  assign cut = ''
+  assign cutout_file = product.metafields.paraamba.cutout.value
+  if cutout_file
+    assign cut = cutout_file | image_url: width: 700
+  elsif shipped_cutouts contains h
+    assign cut = 'pack-' | append: h | append: '.webp' | asset_url
+  endif
+
+  if h contains 'ginger' or h contains 'adrak'
+    assign floater = 'adrak'
+  elsif h contains 'cardamom' or h contains 'elaichi' or h contains 'masala'
+    assign floater = 'elaichi'
+  elsif h contains 'coffee' or h contains 'jaggery'
+    assign floater = 'gud'
+  else
+    assign floater = 'patti'
+  endif
+
+  assign short = product.title | split: ' (' | first
+  assign sub = ''
+  if product.title contains ' ('
+    assign sub = product.title | split: ' (' | last | remove: ')'
+  endif
+
+  assign variant = product.selected_or_first_available_variant
+  assign num = index | default: 1
+  if num < 10
+    assign num = '0' | append: num
+  endif
+-%}
+<article
+  class="pcard{% if cut != '' %} has-cutout{% endif %}{% if class %} {{ class }}{% endif %}"
+  style="--band: {{ band }};{% if index %} --d: {{ index | modulo: 4 | times: 0.08 }}s;{% endif %}"
+  data-pcard
+  data-type="{{ product.type | handleize }}"
+  data-price="{{ product.price_min | default: product.price }}"
+  data-order="{{ index | default: 0 }}"
+  {% unless reveal == false %}data-reveal{% endunless %}
+>
+  <a href="{{ product.url }}" class="pcard__media" aria-label="{{ product.title | escape }}">
+    <span class="pcard__num">{{ num }}</span>
+    {%- if cut != '' -%}
+      <span class="pcard__arch" aria-hidden="true"></span>
+      <img class="pcard__float" src="{{ 'float-' | append: floater | append: '.webp' | asset_url }}" alt="" loading="lazy" width="300" height="300" aria-hidden="true">
+      <img class="pcard__pack" src="{{ cut }}" alt="{{ product.title | escape }}" loading="lazy" width="560" height="760">
+    {%- elsif product.featured_image -%}
+      <img class="pcard__photo" src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" loading="lazy" width="800" height="1000">
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'pcard__photo' }}
+    {%- endif -%}
+    {%- if product.tags contains 'Bestseller' -%}
+      <span class="pcard__tag">Bestseller</span>
+    {%- elsif product.tags contains 'No Refined Sugar' -%}
+      <span class="pcard__tag">No refined sugar</span>
+    {%- endif -%}
+    <span class="pcard__view" aria-hidden="true">View</span>
   </a>
-
-  <div class="product-card__body">
-    <h3 class="product-card__title">
-      <a href="{{ product.url }}">{{ product.title }}</a>
-    </h3>
-    <div class="product-card__price">
-      {{ product.price | money }}
+  <div class="pcard__body">
+    {%- if product.type != blank -%}<p class="pcard__type">{{ product.type }}</p>{%- endif -%}
+    <h3 class="pcard__title"><a href="{{ product.url }}">{{ short }}</a></h3>
+    {%- if sub != '' -%}<p class="pcard__sub">{{ sub }}</p>{%- endif -%}
+    <div class="pcard__row">
+      <span class="pcard__price">
+        {%- if product.price_varies -%}<small>from</small> {{ product.price_min | money_without_trailing_zeros }}{%- else -%}{{ product.price | money_without_trailing_zeros }}{%- endif -%}
+      </span>
+      <form action="{{ routes.cart_add_url }}" method="post" class="pcard__form">
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <button type="submit" class="pcard__add" data-icon {% unless product.available %}disabled{% endunless %} aria-label="{{ 'products.product.add_to_cart' | t }}: {{ product.title | escape }}{% unless product.has_only_default_variant %} ({{ variant.title }}){% endunless %}">
+          {%- if product.available -%}
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+            <span class="pcard__add-label">{% unless product.has_only_default_variant %}{{ variant.title }}{% else %}Add{% endunless %}</span>
+          {%- else -%}
+            <span class="pcard__add-label">{{ 'products.product.sold_out' | t }}</span>
+          {%- endif -%}
+        </button>
+      </form>
     </div>
-
-    <form action="/cart/add" method="post" class="product-card__form">
-      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-      <button type="submit" class="btn btn-primary" {% unless product.available %}disabled{% endunless %}>
-        {% if product.available %}
-          {{ 'products.product.add_to_cart' | t }}
-        {% else %}
-          {{ 'products.product.sold_out' | t }}
-        {% endif %}
-      </button>
-    </form>
   </div>
 </article>

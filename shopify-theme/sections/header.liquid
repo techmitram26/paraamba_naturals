@@ -1,34 +1,27 @@
-<header class="site-header">
-  <div class="container header-inner">
+<header class="site-header" data-header>
+  <div class="header-inner">
+    <button type="button" class="pill-btn menu-trigger" data-menu-open aria-controls="MenuOverlay" aria-expanded="false">
+      <span class="pill-dot" aria-hidden="true"></span>
+      <span>{{ section.settings.menu_label }}</span>
+    </button>
+
     <a href="{{ routes.root_url }}" class="brand-logo" aria-label="{{ shop.name | escape }}">
-      {% if settings.logo != blank %}
-        <img src="{{ settings.logo | image_url: width: 320 }}" alt="{{ shop.name | escape }}" style="height:48px;width:auto;">
-      {% else %}
-        <img src="{{ 'logo.png' | asset_url }}" alt="Paraamba Naturals" style="height:48px;width:auto;">
-      {% endif %}
+      {%- if settings.logo != blank -%}
+        <img src="{{ settings.logo | image_url: width: 320 }}" alt="{{ shop.name | escape }}" width="160" height="48">
+      {%- else -%}
+        <img src="{{ 'logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="200" height="97">
+      {%- endif -%}
     </a>
 
-    <nav aria-label="Primary">
-      <ul class="nav-links">
-        {% for link in linklists[section.settings.menu].links %}
-          <li><a href="{{ link.url }}">{{ link.title }}</a></li>
-        {% else %}
-          <li><a href="/collections/all">Shop All</a></li>
-          <li><a href="/collections/jaggery-tea">Jaggery Tea</a></li>
-          <li><a href="/collections/classic-tea">Classic &amp; Black Gold</a></li>
-          <li><a href="#instagram-reels">Reels &amp; Stories</a></li>
-          <li><a href="#brand-story">Our Story</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
-
     <div class="header-actions">
-      <button type="button" class="cart-trigger" data-cart-open aria-label="Open cart">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <path d="M16 10a4 4 0 0 1-8 0"></path>
-        </svg>
+      <nav class="header-quick" aria-label="Quick links">
+        {%- for link in linklists[section.settings.menu].links limit: 3 -%}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {%- else -%}
+          <a href="{{ routes.all_products_collection_url }}">Shop</a>
+        {%- endfor -%}
+      </nav>
+      <button type="button" class="pill-btn cart-trigger" data-cart-open aria-label="{{ 'general.cart' | t }}">
         <span>{{ 'general.cart' | t }}</span>
         <span class="cart-badge" data-cart-count>{{ cart.item_count }}</span>
       </button>
@@ -36,16 +29,44 @@
   </div>
 </header>
 
+<div class="menu-overlay" id="MenuOverlay" aria-hidden="true" data-lenis-prevent>
+  <div class="menu-overlay__inner">
+    <nav class="menu-overlay__nav" aria-label="Primary">
+      {%- for link in linklists[section.settings.menu].links -%}
+        <a href="{{ link.url }}" class="menu-overlay__link"><span class="menu-overlay__num">0{{ forloop.index }}</span><span class="menu-overlay__label">{{ link.title }}</span></a>
+      {%- else -%}
+        <a href="{{ routes.root_url }}" class="menu-overlay__link"><span class="menu-overlay__num">01</span><span class="menu-overlay__label">Home</span></a>
+        <a href="{{ routes.all_products_collection_url }}" class="menu-overlay__link"><span class="menu-overlay__num">02</span><span class="menu-overlay__label">Shop all teas</span></a>
+        <a href="{{ routes.collections_url }}/jaggery-premix-tea" class="menu-overlay__link"><span class="menu-overlay__num">03</span><span class="menu-overlay__label">Jaggery premix tea</span></a>
+        <a href="/pages/about" class="menu-overlay__link"><span class="menu-overlay__num">04</span><span class="menu-overlay__label">About us</span></a>
+        <a href="/pages/contact" class="menu-overlay__link"><span class="menu-overlay__num">05</span><span class="menu-overlay__label">Contact &amp; franchise</span></a>
+      {%- endfor -%}
+    </nav>
+    <div class="menu-overlay__aside">
+      <p class="menu-overlay__tag">{{ section.settings.menu_tagline }}</p>
+      <ul>
+        <li><a href="{{ settings.instagram_url | default: 'https://www.instagram.com/paraambanaturals' }}" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="{{ settings.amazon_url | default: 'https://amzn.in/d/hUJxnGY' }}" target="_blank" rel="noopener">Amazon</a></li>
+        {%- if settings.whatsapp_number != blank -%}
+          <li><a href="https://wa.me/{{ settings.whatsapp_number | remove: '+' | remove: ' ' }}" target="_blank" rel="noopener">WhatsApp {{ settings.whatsapp_number }}</a></li>
+        {%- endif -%}
+      </ul>
+      <ul class="menu-overlay__pages">
+        <li><a href="/pages/about">About us</a></li>
+        <li><a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy policy</a></li>
+        <li><a href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">Shipping policy</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
 {% schema %}
 {
   "name": "Header",
   "settings": [
-    {
-      "type": "link_list",
-      "id": "menu",
-      "label": "Menu",
-      "default": "main-menu"
-    }
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+    { "type": "text", "id": "menu_label", "label": "Menu button label", "default": "Menu" },
+    { "type": "text", "id": "menu_tagline", "label": "Menu tagline", "default": "Har sip mein desipan." }
   ]
 }
 {% endschema %}

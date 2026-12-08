@@ -12,7 +12,7 @@
 
     <div class="product-grid">
       {% if section.settings.collection != blank %}
-        {% assign collection = collections[section.settings.collection] %}
+        {% assign collection = section.settings.collection %}
       {% else %}
         {% assign collection = collections.all %}
       {% endif %}

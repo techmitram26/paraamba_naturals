@@ -14,7 +14,7 @@
       "announcement-bar": {
         "type": "announcement-bar",
         "settings": {
-          "text": "Pure | Natural | Healthy — Ready in 2 Minutes • No Refined Sugar • Order on WhatsApp: +91 8120053456",
+          "text": "Pure | Natural | Healthy — Ready in 3–5 Minutes • No Refined Sugar • Order on WhatsApp: +91 8120053456",
           "link": "/collections/all"
         }
       },
@@ -27,7 +27,7 @@
       "footer": {
         "type": "footer",
         "settings": {
-          "about_text": "Paraamba Naturals, a signature line by MKG Overseas LLP, brings you authentic Indian Jaggery Tea (Gud Ki Chai) and premium garden tea blends — crafted with natural ingredients and zero refined sugar."
+          "about_text": "Paraamba Naturals brings you authentic Indian Jaggery Tea (Gud Ki Chai) and premium garden tea blends — crafted with natural ingredients and zero refined sugar."
         }
       }
     },

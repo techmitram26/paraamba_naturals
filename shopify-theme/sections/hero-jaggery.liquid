@@ -17,7 +17,7 @@
       <div class="hero-badges">
         <span class="badge-pill">100% Natural Jaggery</span>
         <span class="badge-pill">Zero Refined Sugar</span>
-        <span class="badge-pill">Ready in 2 Minutes</span>
+        <span class="badge-pill">Ready in 3–5 Minutes</span>
       </div>
     </div>
 
@@ -25,9 +25,9 @@
       {% if section.settings.hero_video != blank %}
         {{ section.settings.hero_video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true }}
       {% elsif section.settings.hero_image != blank %}
-        <img src="{{ section.settings.hero_image | image_url: width: 1200 }}" alt="{{ section.settings.heading | escape }}">
+        <img src="{{ section.settings.hero_image | image_url: width: 1200 }}" width="1200" height="1500" alt="{{ section.settings.heading | escape }}">
       {% else %}
-        <img src="{{ 'hero-banner.jpg' | asset_url }}" alt="{{ section.settings.heading | escape }}">
+        <img src="{{ 'hero-banner.jpg' | asset_url }}" width="1200" height="1200" alt="{{ section.settings.heading | escape }}">
       {% endif %}
     </div>
   </div>
@@ -53,7 +53,7 @@
       "type": "textarea",
       "id": "subtitle",
       "label": "Subtitle",
-      "default": "Authentic Indian Jaggery Tea premixes & garden-fresh chai blends crafted by Paraamba Naturals (MKG Overseas LLP). Rich, soulful, and ready in 2 minutes."
+      "default": "Authentic Indian Jaggery Tea premixes & garden-fresh chai blends crafted by Paraamba Naturals (MKG Overseas LLP). Rich, soulful, and ready in 3–5 minutes."
     },
     {
       "type": "text",
