@@ -15,11 +15,29 @@
   <section class="pc-grid-wrap">
     <div class="pl-wrap">
       <div class="lc-grid">
-        {%- for c in collections -%}
+        {%- liquid
+          assign handles = ''
+          assign order_handles = section.settings.collection_order | split: ','
+          for oh in order_handles
+            assign oh = oh | strip
+            if oh != blank and collections[oh].handle == oh
+              assign handles = handles | append: ',' | append: oh
+            endif
+          endfor
+          assign ordered = handles | split: ','
+          for c in collections
+            unless ordered contains c.handle or c.handle == 'frontpage'
+              assign handles = handles | append: ',' | append: c.handle
+            endunless
+          endfor
+          assign handle_list = handles | remove_first: ',' | split: ','
+        -%}
+        {%- for h in handle_list -%}
           {%- liquid
+            assign c = collections[h]
             assign first = c.products.first
             assign cut = ''
-            assign shipped = 'jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
+            assign shipped = 'jaggery-tea-ginger,jaggery-tea-cardamom,jaggery-tea-coffee,black-gold-elaichi-tea,classic-tea' | split: ','
             assign cutout_file = first.metafields.paraamba.cutout.value
             if cutout_file
               assign cut = cutout_file | image_url: width: 700
@@ -59,7 +77,14 @@
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by collection" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Find your chai." },
-    { "type": "text", "id": "big_word", "label": "Big outline word", "default": "Chai" }
+    { "type": "text", "id": "big_word", "label": "Big outline word", "default": "Chai" },
+    {
+      "type": "textarea",
+      "id": "collection_order",
+      "label": "Collection order",
+      "info": "Collection handles, comma separated. Any other collections follow; the Home page collection is hidden.",
+      "default": "jaggery-premix-tea,classic-tea,black-gold-tea,super-gold-tea"
+    }
   ]
 }
 {% endschema %}
